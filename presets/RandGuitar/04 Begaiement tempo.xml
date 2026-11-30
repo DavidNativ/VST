@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<RandGuitar presetName="Bégaiement tempo" category="Granulaire">
+  <PARAM id="d_on" value="0"/>
+  <PARAM id="g_on" value="1"/>
+  <PARAM id="g_mode" value="1"/>
+  <PARAM id="g_grid" value="1"/>
+  <PARAM id="g_backlo" value="0.05"/>
+  <PARAM id="g_backhi" value="0.5"/>
+  <PARAM id="g_speedlo" value="0"/>
+  <PARAM id="g_speedhi" value="0"/>
+  <PARAM id="g_reverse" value="0"/>
+  <PARAM id="g_env" value="1"/>
+  <PARAM id="g_silence" value="15"/>
+  <PARAM id="g_mix" value="70"/>
+</RandGuitar>

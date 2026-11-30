@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<RandSynth presetName="Arpèges aléatoires" category="Textures">
+  <PARAM id="drone" value="1"/>
+  <PARAM id="dpitch" value="48"/>
+  <PARAM id="harm" value="1"/>
+  <PARAM id="spread" value="12"/>
+  <PARAM id="intper" value="1"/>
+  <PARAM id="vol" value="26"/>
+  <PARAM id="durlo" value="1"/>
+  <PARAM id="durhi" value="4"/>
+  <PARAM id="wsin" value="0"/>
+  <PARAM id="wtri" value="100"/>
+  <PARAM id="wsaw" value="50"/>
+  <PARAM id="wramp" value="0"/>
+  <PARAM id="wsqr" value="50"/>
+  <PARAM id="wsil" value="40"/>
+  <PARAM id="smoo" value="5"/>
+  <PARAM id="pull" value="10"/>
+  <PARAM id="clean" value="70"/>
+  <PARAM id="dvoices" value="1"/>
+  <PARAM id="width" value="50"/>
+  <PARAM id="hpf" value="60"/>
+</RandSynth>

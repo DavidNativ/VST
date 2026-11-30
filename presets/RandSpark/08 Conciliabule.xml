@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<RandSpark presetName="Conciliabule" category="Humanoïdes">
+  <PARAM id="v_rate" value="3"/>
+  <PARAM id="v_formant" value="-5"/>
+  <PARAM id="v_bands" value="1"/>
+  <PARAM id="s_lenlo" value="30"/>
+  <PARAM id="s_lenhi" value="200"/>
+  <PARAM id="s_reverse" value="80"/>
+  <PARAM id="s_rate" value="5"/>
+  <PARAM id="c_rate" value="0.4"/>
+  <PARAM id="c_size" value="90"/>
+  <PARAM id="m_depth" value="50"/>
+  <PARAM id="m_speed" value="0.15"/>
+  <PARAM id="mix" value="85"/>
+  <PARAM id="v_mix" value="90"/>
+  <PARAM id="out" value="3"/>
+</RandSpark>

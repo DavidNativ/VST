@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<RandFlamenco presetName="Soleá por medio" category="Compás vivo">
+  <PARAM id="palo" value="0"/>
+  <PARAM id="follow" value="0"/>
+  <PARAM id="sound" value="0"/>
+  <PARAM id="variation" value="25"/>
+  <PARAM id="remate" value="20"/>
+  <PARAM id="humano" value="40"/>
+  <PARAM id="jaleo" value="15"/>
+  <PARAM id="ab_amount" value="40"/>
+  <PARAM id="sg_prob" value="60"/>
+  <PARAM id="perc_level" value="-10"/>
+  <PARAM id="ab_level" value="-9"/>
+</RandFlamenco>

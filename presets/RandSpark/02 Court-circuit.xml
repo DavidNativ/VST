@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<RandSpark presetName="Court-circuit" category="Étincelles">
+  <PARAM id="s_rate" value="18"/>
+  <PARAM id="s_burst" value="90"/>
+  <PARAM id="s_lenlo" value="2"/>
+  <PARAM id="s_lenhi" value="25"/>
+  <PARAM id="s_stutter" value="12"/>
+  <PARAM id="s_crush" value="70"/>
+  <PARAM id="s_decay" value="85"/>
+  <PARAM id="s_pitchlo" value="-24"/>
+  <PARAM id="s_pitchhi" value="24"/>
+  <PARAM id="s_harm" value="0"/>
+  <PARAM id="s_reverse" value="50"/>
+  <PARAM id="c_on" value="0"/>
+  <PARAM id="v_on" value="1"/>
+  <PARAM id="v_source" value="3"/>
+  <PARAM id="v_mix" value="40"/>
+  <PARAM id="v_bands" value="3"/>
+  <PARAM id="mix" value="65"/>
+  <PARAM id="out" value="6"/>
+</RandSpark>

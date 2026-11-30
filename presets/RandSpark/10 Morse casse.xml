@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<RandSpark presetName="Morse cassé" category="Rythmiques">
+  <PARAM id="mode" value="1"/>
+  <PARAM id="grid" value="1"/>
+  <PARAM id="s_rate" value="6"/>
+  <PARAM id="s_burst" value="0"/>
+  <PARAM id="s_lenlo" value="20"/>
+  <PARAM id="s_lenhi" value="60"/>
+  <PARAM id="s_decay" value="90"/>
+  <PARAM id="s_stutter" value="4"/>
+  <PARAM id="s_reverse" value="50"/>
+  <PARAM id="c_rate" value="0.5"/>
+  <PARAM id="v_on" value="0"/>
+  <PARAM id="mix" value="60"/>
+  <PARAM id="m_depth" value="0"/>
+  <PARAM id="out" value="5"/>
+</RandSpark>

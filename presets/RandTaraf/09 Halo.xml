@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<RandTaraf presetName="Halo" category="Ambiances">
+  <PARAM id="strings" value="16"/>
+  <PARAM id="sustain" value="20"/>
+  <PARAM id="mix" value="70"/>
+  <PARAM id="rain" value="1"/>
+  <PARAM id="bright" value="30"/>
+  <PARAM id="drift" value="60"/>
+  <PARAM id="drift_speed" value="0.08"/>
+  <PARAM id="chorus" value="10"/>
+</RandTaraf>

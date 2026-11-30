@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<RandSynth presetName="Synthé guitare" category="Guitare (suivi)">
+  <PARAM id="trk_on" value="1"/>
+  <PARAM id="trk_quant" value="1"/>
+  <PARAM id="trk_glide" value="15"/>
+  <PARAM id="trk_sens" value="-45"/>
+  <PARAM id="wsin" value="0"/>
+  <PARAM id="wtri" value="30"/>
+  <PARAM id="wsaw" value="100"/>
+  <PARAM id="wramp" value="50"/>
+  <PARAM id="wsqr" value="50"/>
+  <PARAM id="durlo" value="2"/>
+  <PARAM id="durhi" value="8"/>
+  <PARAM id="atk" value="3"/>
+  <PARAM id="rel" value="250"/>
+  <PARAM id="clean" value="70"/>
+  <PARAM id="voc_dry" value="50"/>
+  <PARAM id="width" value="40"/>
+  <PARAM id="vol" value="22"/>
+  <PARAM id="hpf" value="60"/>
+</RandSynth>

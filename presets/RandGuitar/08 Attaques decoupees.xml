@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<RandGuitar presetName="Attaques découpées" category="Distorsion + granulaire">
+  <PARAM id="d_on" value="1"/>
+  <PARAM id="g_on" value="1"/>
+  <PARAM id="d_mode" value="2"/>
+  <PARAM id="g_mode" value="2"/>
+  <PARAM id="g_backlo" value="0.02"/>
+  <PARAM id="g_backhi" value="0.3"/>
+  <PARAM id="g_speedlo" value="-12"/>
+  <PARAM id="g_speedhi" value="0"/>
+  <PARAM id="g_harm" value="1"/>
+  <PARAM id="g_env" value="3"/>
+  <PARAM id="g_mix" value="60"/>
+  <PARAM id="out_gain" value="5"/>
+</RandGuitar>

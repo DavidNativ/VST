@@ -1,0 +1,13 @@
+randlfo_lorenz_sobre               x1 : écart moyen 3.87 / 255, pixels > 24 : 0.01 %, rendu 81 ms
+randlfo_lorenz_sobre               x2 : écart moyen 3.54 / 255, pixels > 24 : 0.00 %, rendu 137 ms
+randlfo_lorenz_psy-neon            x1 : écart moyen 4.95 / 255, pixels > 24 : 0.08 %, rendu 94 ms
+randlfo_lorenz_psy-neon            x2 : écart moyen 4.55 / 255, pixels > 24 : 0.10 %, rendu 159 ms
+randsynth_aizawa_sobre             x1 : écart moyen 3.17 / 255, pixels > 24 : 0.03 %, rendu 47 ms
+randsynth_aizawa_sobre             x2 : écart moyen 2.84 / 255, pixels > 24 : 0.01 %, rendu 95 ms
+randsynth_aizawa_psy-taches        x1 : écart moyen 5.36 / 255, pixels > 24 : 0.04 %, rendu 48 ms
+randsynth_aizawa_psy-taches        x2 : écart moyen 5.06 / 255, pixels > 24 : 0.02 %, rendu 100 ms
+randguitar_rossler_sobre           x1 : écart moyen 3.09 / 255, pixels > 24 : 0.02 %, rendu 45 ms
+randguitar_rossler_sobre           x2 : écart moyen 2.75 / 255, pixels > 24 : 0.00 %, rendu 93 ms
+randguitar_rossler_psy-arcenciel   x1 : écart moyen 5.18 / 255, pixels > 24 : 0.42 %, rendu 35 ms
+randguitar_rossler_psy-arcenciel   x2 : écart moyen 4.87 / 255, pixels > 24 : 0.48 %, rendu 83 ms
+10 ECART(S)

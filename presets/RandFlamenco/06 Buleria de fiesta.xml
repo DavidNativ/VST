@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<RandFlamenco presetName="Bulería de fiesta" category="Compás vivo">
+  <PARAM id="palo" value="1"/>
+  <PARAM id="follow" value="0"/>
+  <PARAM id="sound" value="0"/>
+  <PARAM id="variation" value="50"/>
+  <PARAM id="remate" value="50"/>
+  <PARAM id="humano" value="45"/>
+  <PARAM id="jaleo" value="35"/>
+  <PARAM id="palmeros" value="3"/>
+  <PARAM id="ab_amount" value="60"/>
+  <PARAM id="sg_prob" value="50"/>
+  <PARAM id="perc_level" value="-10"/>
+  <PARAM id="ab_level" value="-9"/>
+</RandFlamenco>

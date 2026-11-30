@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<RandTaraf presetName="Oud" category="Instruments">
+  <PARAM id="scale" value="0"/>
+  <PARAM id="root" value="2"/>
+  <PARAM id="strings" value="10"/>
+  <PARAM id="chorus" value="14"/>
+  <PARAM id="jawari" value="5"/>
+  <PARAM id="bright" value="40"/>
+  <PARAM id="sustain" value="3"/>
+  <PARAM id="drift" value="40"/>
+  <PARAM id="mix" value="45"/>
+</RandTaraf>

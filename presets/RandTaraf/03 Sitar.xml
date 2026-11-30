@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<RandTaraf presetName="Sitar" category="Instruments">
+  <PARAM id="scale" value="0"/>
+  <PARAM id="root" value="4"/>
+  <PARAM id="strings" value="13"/>
+  <PARAM id="jawari" value="75"/>
+  <PARAM id="chorus" value="3"/>
+  <PARAM id="sustain" value="10"/>
+  <PARAM id="bright" value="85"/>
+  <PARAM id="sympathy" value="65"/>
+  <PARAM id="mix" value="50"/>
+</RandTaraf>

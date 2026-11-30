@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<RandTaraf presetName="La phrygien" category="Flamenco">
+  <PARAM id="scale" value="1"/>
+  <PARAM id="root" value="9"/>
+  <PARAM id="register" value="1"/>
+  <PARAM id="strings" value="12"/>
+  <PARAM id="sustain" value="8"/>
+</RandTaraf>

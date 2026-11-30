@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<RandSynth presetName="Basse octave" category="Guitare (suivi)">
+  <PARAM id="trk_on" value="1"/>
+  <PARAM id="trk_oct" value="-1"/>
+  <PARAM id="trk_legato" value="1"/>
+  <PARAM id="trk_glide" value="40"/>
+  <PARAM id="trk_quant" value="1"/>
+  <PARAM id="wsin" value="100"/>
+  <PARAM id="wtri" value="100"/>
+  <PARAM id="wsaw" value="0"/>
+  <PARAM id="wramp" value="0"/>
+  <PARAM id="wsqr" value="0"/>
+  <PARAM id="clean" value="90"/>
+  <PARAM id="width" value="0"/>
+  <PARAM id="atk" value="5"/>
+  <PARAM id="rel" value="150"/>
+  <PARAM id="voc_dry" value="70"/>
+  <PARAM id="vol" value="24"/>
+</RandSynth>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<RandFlamenco presetName="Métronome soleá" category="Métronome">
+  <PARAM id="follow" value="2"/>
+  <PARAM id="sound" value="3"/>
+  <PARAM id="ab_on" value="0"/>
+  <PARAM id="sg_on" value="0"/>
+  <PARAM id="jaleo" value="0"/>
+  <PARAM id="humano" value="0"/>
+  <PARAM id="variation" value="0"/>
+  <PARAM id="remate" value="0"/>
+  <PARAM id="perc_level" value="-3"/>
+  <PARAM id="palo" value="0"/>
+  <PARAM id="bpm" value="120"/>
+</RandFlamenco>

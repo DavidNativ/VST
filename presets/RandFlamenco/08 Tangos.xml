@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<RandFlamenco presetName="Tangos" category="Compás vivo">
+  <PARAM id="palo" value="4"/>
+  <PARAM id="follow" value="0"/>
+  <PARAM id="sound" value="0"/>
+  <PARAM id="variation" value="30"/>
+  <PARAM id="remate" value="25"/>
+  <PARAM id="jaleo" value="15"/>
+  <PARAM id="ab_amount" value="45"/>
+  <PARAM id="perc_level" value="-10"/>
+  <PARAM id="ab_level" value="-9"/>
+</RandFlamenco>

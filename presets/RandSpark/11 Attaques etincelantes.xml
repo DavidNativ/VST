@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<RandSpark presetName="Attaques étincelantes" category="Rythmiques">
+  <PARAM id="mode" value="2"/>
+  <PARAM id="s_burst" value="70"/>
+  <PARAM id="s_lenlo" value="5"/>
+  <PARAM id="s_lenhi" value="60"/>
+  <PARAM id="s_stutter" value="6"/>
+  <PARAM id="s_crush" value="30"/>
+  <PARAM id="c_rate" value="0.3"/>
+  <PARAM id="v_source" value="0"/>
+  <PARAM id="v_rate" value="9"/>
+  <PARAM id="v_mix" value="60"/>
+  <PARAM id="mix" value="55"/>
+  <PARAM id="out" value="3"/>
+</RandSpark>

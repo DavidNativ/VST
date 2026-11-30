@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<RandFlamenco presetName="Partido alto" category="Samba">
+  <PARAM id="palo" value="7"/>
+  <PARAM id="follow" value="0"/>
+  <PARAM id="sound" value="0"/>
+  <PARAM id="variation" value="30"/>
+  <PARAM id="humano" value="30"/>
+  <PARAM id="jaleo" value="0"/>
+  <PARAM id="sg_scale" value="2"/>
+  <PARAM id="sg_root" value="2"/>
+  <PARAM id="ab_on" value="0"/>
+  <PARAM id="perc_level" value="-10"/>
+  <PARAM id="ab_level" value="-9"/>
+</RandFlamenco>

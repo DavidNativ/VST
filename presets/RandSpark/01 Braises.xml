@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<RandSpark presetName="Braises" category="Étincelles">
+  <PARAM id="s_rate" value="8"/>
+  <PARAM id="s_burst" value="30"/>
+  <PARAM id="s_lenlo" value="4"/>
+  <PARAM id="s_lenhi" value="40"/>
+  <PARAM id="s_back" value="0.8"/>
+  <PARAM id="s_reverse" value="80"/>
+  <PARAM id="s_stutter" value="3"/>
+  <PARAM id="s_crush" value="10"/>
+  <PARAM id="s_decay" value="75"/>
+  <PARAM id="c_on" value="0"/>
+  <PARAM id="v_on" value="0"/>
+  <PARAM id="mix" value="50"/>
+  <PARAM id="out" value="3"/>
+</RandSpark>

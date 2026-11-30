@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<RandSpark presetName="Petits gremlins" category="Créatures">
+  <PARAM id="c_rate" value="1.6"/>
+  <PARAM id="c_size" value="150"/>
+  <PARAM id="c_pitchlo" value="350"/>
+  <PARAM id="c_pitchhi" value="1200"/>
+  <PARAM id="c_range" value="10"/>
+  <PARAM id="c_wrise" value="60"/>
+  <PARAM id="c_wfall" value="70"/>
+  <PARAM id="c_warch" value="30"/>
+  <PARAM id="c_wtrill" value="20"/>
+  <PARAM id="c_wstep" value="60"/>
+  <PARAM id="c_rough" value="45"/>
+  <PARAM id="s_rate" value="3"/>
+  <PARAM id="s_crush" value="40"/>
+  <PARAM id="v_source" value="0"/>
+  <PARAM id="v_rate" value="7"/>
+  <PARAM id="v_mix" value="70"/>
+  <PARAM id="mix" value="70"/>
+  <PARAM id="out" value="2"/>
+</RandSpark>

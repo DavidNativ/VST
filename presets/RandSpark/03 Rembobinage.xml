@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<RandSpark presetName="Rembobinage" category="Étincelles">
+  <PARAM id="s_reverse" value="100"/>
+  <PARAM id="s_lenlo" value="120"/>
+  <PARAM id="s_lenhi" value="450"/>
+  <PARAM id="s_rate" value="1.5"/>
+  <PARAM id="s_burst" value="10"/>
+  <PARAM id="s_stutter" value="2"/>
+  <PARAM id="s_decay" value="10"/>
+  <PARAM id="s_pitchlo" value="-12"/>
+  <PARAM id="s_pitchhi" value="0"/>
+  <PARAM id="s_back" value="3.5"/>
+  <PARAM id="c_on" value="0"/>
+  <PARAM id="v_on" value="0"/>
+  <PARAM id="mix" value="60"/>
+  <PARAM id="out" value="4"/>
+</RandSpark>

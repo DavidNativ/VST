@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<RandSpark presetName="Babil d’androïde" category="Humanoïdes">
+  <PARAM id="s_rate" value="6"/>
+  <PARAM id="s_burst" value="50"/>
+  <PARAM id="v_source" value="0"/>
+  <PARAM id="v_rate" value="5"/>
+  <PARAM id="v_bands" value="2"/>
+  <PARAM id="v_mix" value="95"/>
+  <PARAM id="c_rate" value="0.6"/>
+  <PARAM id="mix" value="80"/>
+  <PARAM id="out" value="2"/>
+</RandSpark>

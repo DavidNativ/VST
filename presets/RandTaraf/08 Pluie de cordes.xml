@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<RandTaraf presetName="Pluie de cordes" category="Ambiances">
+  <PARAM id="rain" value="4"/>
+  <PARAM id="rain_level" value="-8"/>
+  <PARAM id="sustain" value="12"/>
+  <PARAM id="mix" value="60"/>
+  <PARAM id="drift" value="50"/>
+  <PARAM id="strings" value="14"/>
+</RandTaraf>

@@ -1,0 +1,12 @@
+build/
+*.user
+.vs/
+build-*/
+MakamShifter/build/
+MakamShifter/build-juce/
+.vs/
+.vscode/
+*.user
+.DS_Store
+Thumbs.db
+.claude/settings.local.json

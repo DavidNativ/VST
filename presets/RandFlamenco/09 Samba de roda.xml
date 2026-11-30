@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<RandFlamenco presetName="Samba de roda" category="Samba">
+  <PARAM id="palo" value="6"/>
+  <PARAM id="follow" value="0"/>
+  <PARAM id="sound" value="0"/>
+  <PARAM id="variation" value="35"/>
+  <PARAM id="humano" value="35"/>
+  <PARAM id="jaleo" value="0"/>
+  <PARAM id="sg_scale" value="2"/>
+  <PARAM id="sg_root" value="0"/>
+  <PARAM id="sg_tercera" value="70"/>
+  <PARAM id="sg_sexta" value="20"/>
+  <PARAM id="sg_octava" value="30"/>
+  <PARAM id="sg_espejo" value="0"/>
+  <PARAM id="sg_eco" value="20"/>
+  <PARAM id="ab_amount" value="30"/>
+  <PARAM id="perc_level" value="-10"/>
+  <PARAM id="ab_level" value="-9"/>
+</RandFlamenco>

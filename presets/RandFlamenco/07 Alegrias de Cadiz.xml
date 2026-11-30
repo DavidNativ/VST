@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<RandFlamenco presetName="Alegrías de Cádiz" category="Compás vivo">
+  <PARAM id="palo" value="2"/>
+  <PARAM id="follow" value="0"/>
+  <PARAM id="sound" value="0"/>
+  <PARAM id="variation" value="30"/>
+  <PARAM id="remate" value="30"/>
+  <PARAM id="jaleo" value="20"/>
+  <PARAM id="sg_scale" value="2"/>
+  <PARAM id="sg_root" value="9"/>
+  <PARAM id="sg_tercera" value="80"/>
+  <PARAM id="sg_sexta" value="40"/>
+  <PARAM id="sg_octava" value="10"/>
+  <PARAM id="sg_espejo" value="10"/>
+  <PARAM id="sg_eco" value="10"/>
+  <PARAM id="perc_level" value="-10"/>
+  <PARAM id="ab_level" value="-9"/>
+</RandFlamenco>

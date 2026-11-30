@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<RandGuitar presetName="Nuage" category="Granulaire">
+  <PARAM id="d_on" value="0"/>
+  <PARAM id="g_on" value="1"/>
+  <PARAM id="g_mode" value="0"/>
+  <PARAM id="g_durlo" value="150"/>
+  <PARAM id="g_durhi" value="900"/>
+  <PARAM id="g_backlo" value="0.3"/>
+  <PARAM id="g_backhi" value="4"/>
+  <PARAM id="g_speedlo" value="-12"/>
+  <PARAM id="g_speedhi" value="12"/>
+  <PARAM id="g_harm" value="1"/>
+  <PARAM id="g_reverse" value="30"/>
+  <PARAM id="g_env" value="2"/>
+  <PARAM id="g_layers" value="4"/>
+  <PARAM id="g_gainlo" value="-12"/>
+  <PARAM id="g_gainhi" value="-3"/>
+  <PARAM id="g_mix" value="55"/>
+  <PARAM id="out_gain" value="6"/>
+</RandGuitar>

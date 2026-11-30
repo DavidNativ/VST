@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<RandSynth presetName="Drone doux" category="Drones">
+  <PARAM id="drone" value="1"/>
+  <PARAM id="dpitch" value="45"/>
+  <PARAM id="detune" value="8"/>
+  <PARAM id="dvoices" value="3"/>
+  <PARAM id="durlo" value="4"/>
+  <PARAM id="durhi" value="32"/>
+  <PARAM id="smoo" value="35"/>
+  <PARAM id="wsin" value="100"/>
+  <PARAM id="wtri" value="80"/>
+  <PARAM id="wsaw" value="10"/>
+  <PARAM id="wramp" value="10"/>
+  <PARAM id="wsqr" value="0"/>
+  <PARAM id="amplo" value="50"/>
+  <PARAM id="pull" value="50"/>
+  <PARAM id="clean" value="85"/>
+  <PARAM id="width" value="70"/>
+  <PARAM id="vol" value="20"/>
+  <PARAM id="hpf" value="30"/>
+  <PARAM id="atk" value="400"/>
+  <PARAM id="rel" value="2000"/>
+  <PARAM id="mod1_target" value="16"/>
+  <PARAM id="mod1_depth" value="40"/>
+  <PARAM id="lfo_frqlo" value="0.05"/>
+  <PARAM id="lfo_frqhi" value="0.3"/>
+</RandSynth>

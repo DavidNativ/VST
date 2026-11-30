@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<RandFlamenco presetName="Abanico abierto" category="Abanico">
+  <PARAM id="perc_on" value="0"/>
+  <PARAM id="ab_on" value="1"/>
+  <PARAM id="ab_mode" value="1"/>
+  <PARAM id="ab_amount" value="75"/>
+  <PARAM id="ab_spread" value="35"/>
+  <PARAM id="ab_len" value="140"/>
+  <PARAM id="ab_detune" value="18"/>
+  <PARAM id="ab_width" value="100"/>
+  <PARAM id="sg_on" value="0"/>
+  <PARAM id="jaleo" value="0"/>
+  <PARAM id="ab_level" value="-10"/>
+</RandFlamenco>

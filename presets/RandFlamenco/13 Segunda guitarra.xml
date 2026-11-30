@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<RandFlamenco presetName="Segunda guitarra" category="Segunda">
+  <PARAM id="perc_on" value="0"/>
+  <PARAM id="ab_on" value="0"/>
+  <PARAM id="jaleo" value="0"/>
+  <PARAM id="sg_on" value="1"/>
+  <PARAM id="sg_prob" value="90"/>
+  <PARAM id="sg_tercera" value="70"/>
+  <PARAM id="sg_sexta" value="50"/>
+  <PARAM id="sg_octava" value="10"/>
+  <PARAM id="sg_espejo" value="10"/>
+  <PARAM id="sg_eco" value="0"/>
+  <PARAM id="sg_delay" value="0"/>
+  <PARAM id="sg_tone" value="50"/>
+  <PARAM id="sg_level" value="-3"/>
+  <PARAM id="follow" value="0"/>
+</RandFlamenco>

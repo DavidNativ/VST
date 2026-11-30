@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<RandGuitar presetName="Pad à geler" category="Granulaire">
+  <PARAM id="d_on" value="0"/>
+  <PARAM id="g_on" value="1"/>
+  <PARAM id="g_durlo" value="300"/>
+  <PARAM id="g_durhi" value="1500"/>
+  <PARAM id="g_backlo" value="0.05"/>
+  <PARAM id="g_backhi" value="0.4"/>
+  <PARAM id="g_speedlo" value="0"/>
+  <PARAM id="g_speedhi" value="0"/>
+  <PARAM id="g_env" value="2"/>
+  <PARAM id="g_reverse" value="50"/>
+  <PARAM id="g_layers" value="4"/>
+  <PARAM id="g_gainlo" value="-9"/>
+  <PARAM id="g_gainhi" value="-3"/>
+  <PARAM id="g_mix" value="80"/>
+  <PARAM id="out_gain" value="7"/>
+</RandGuitar>

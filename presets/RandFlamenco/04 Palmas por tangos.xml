@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<RandFlamenco presetName="Palmas por tangos" category="Métronome">
+  <PARAM id="follow" value="2"/>
+  <PARAM id="palo" value="4"/>
+  <PARAM id="bpm" value="110"/>
+  <PARAM id="sound" value="1"/>
+  <PARAM id="palmeros" value="3"/>
+  <PARAM id="jaleo" value="10"/>
+  <PARAM id="ab_on" value="0"/>
+  <PARAM id="sg_on" value="0"/>
+  <PARAM id="variation" value="15"/>
+  <PARAM id="humano" value="35"/>
+  <PARAM id="perc_level" value="-9"/>
+</RandFlamenco>
