@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Gamme Rand — banc d'essai des graphismes</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; background: #0f0f10; color: #ece9e4; font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; }
+  .barre { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; padding: 14px 20px; background: #18181a; border-bottom: 1px solid #2c2c30; }
+  .barre label { font-weight: 600; letter-spacing: .14em; font-size: 14px; }
+  select, button.opt { font: 600 14px 'Barlow Condensed', sans-serif; letter-spacing: .1em; background: #26262a; color: #ece9e4; border: 1px solid #3a3a3f; border-radius: 6px; padding: 6px 10px; }
+  .scene { position: relative; width: 1000px; height: 700px; margin: 20px auto; border-radius: 10px; overflow: hidden; background-size: 1000px 700px; }
+  .panneau { position: absolute; background: rgba(13,13,14,.84); border: 1px solid rgba(255,255,255,.07); border-radius: 10px; padding: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+  .titre { font-weight: 600; font-size: 13px; letter-spacing: .24em; margin-bottom: 12px; display: flex; gap: 10px; align-items: center; }
+  .titre::after { content: ''; flex: 1; height: 1px; background: rgba(255,255,255,.14); }
+  .rang { display: flex; gap: 18px; align-items: flex-end; }
+  .ctl { display: flex; flex-direction: column; align-items: center; gap: 4px; user-select: none; }
+  .sprite { background-repeat: no-repeat; cursor: ns-resize; touch-action: none; }
+  .sprite.bascule { cursor: pointer; }
+  .lbl { font-weight: 600; font-size: 12px; letter-spacing: .14em; }
+  .val { font-family: 'JetBrains Mono', monospace; font-size: 11px; }
+  .aide { max-width: 1000px; margin: 0 auto 30px; font-family: system-ui, sans-serif; font-size: 14px; color: #9d9a95; line-height: 1.5; }
+  .err { color: #ff6b78; }
+</style>
+</head>
+<body>
+<div class="barre">
+  <label for="plugin">PLUGIN</label>
+  <select id="plugin">
+    <option value="randlfo_lorenz_sobre|cyan|#5cc8ff">RandLFO — sobre</option>
+    <option value="randlfo_lorenz_psy-neon|neon-cyan|#3fe9ff">RandLFO — psy</option>
+    <option value="randsynth_aizawa_sobre|vert-eau|#5fe0c0">RandSynth — sobre</option>
+    <option value="randsynth_aizawa_psy-taches|neon-cyan|#3fe9ff">RandSynth — psy</option>
+    <option value="randguitar_rossler_sobre|rouge|#ff6b78">RandGuitar — sobre</option>
+    <option value="randguitar_rossler_psy-arcenciel|jaune|#ffe14a">RandGuitar — psy</option>
+  </select>
+  <label for="res">RÉSOLUTION</label>
+  <select id="res"><option value="@2x">@2x (écran HiDPI)</option><option value="">1x</option></select>
+  <span id="etat" class="val"></span>
+</div>
+<div class="scene" id="scene"></div>
+<p class="aide">Glisse verticalement sur un potard ou un fader (Maj = réglage fin), double-clique pour revenir à la valeur par défaut, clique sur un interrupteur. Si une image ne s'affiche pas, vérifie que ce fichier est bien à la racine du dossier RandGamme_assets décompressé.</p>
+<script>
+const FR = 101;
+const scene = document.getElementById('scene');
+let acc = 'cyan', col = '#5cc8ff', res = '@2x';
+const controles = [
+  { p: 0, type: 'potard', taille: 76, lbl: 'PRINCIPAL', v: 0.6 },
+  { p: 0, type: 'potard', taille: 62, lbl: 'DURÉE MIN', v: 0.15 },
+  { p: 0, type: 'potard', taille: 62, lbl: 'PROF.', v: 0.75, bip: true },
+  { p: 0, type: 'potard', taille: 52, lbl: 'HAUTEUR', v: 0.3 },
+  { p: 0, type: 'potard', taille: 40, lbl: 'OFFSET', v: 0.5 },
+  { p: 1, type: 'fader', lbl: 'SINUS', v: 0.7 }, { p: 1, type: 'fader', lbl: 'TRI', v: 0.45 }, { p: 1, type: 'fader', lbl: 'ALÉA', v: 0.55 },
+  { p: 2, type: 'inter', modele: 'normal', lbl: 'MODULE', v: 1 }, { p: 2, type: 'inter', modele: 'normal', lbl: 'DRONE', v: 0 },
+  { p: 2, type: 'inter', modele: 'compact', lbl: 'FIXE', v: 1 }, { p: 2, type: 'inter', modele: 'compact', lbl: 'SYNC', v: 0 }
+];
+controles.forEach(c => c.def = c.v);
+const panneaux = [ { x: 24, y: 24, w: 600, t: 'POTARDS' }, { x: 24, y: 260, w: 300, t: 'FADERS' }, { x: 350, y: 260, w: 274, t: 'INTERRUPTEURS' } ];
+function fichier(c) {
+  if (c.type === 'potard') return `potards/potard_${c.taille}_${acc}${c.bip ? '_bipolaire' : ''}${res}.png`;
+  if (c.type === 'fader') return `faders/fader_${acc}${res}.png`;
+  return `interrupteurs/interrupteur_${c.modele}${res}.png`;
+}
+function cadre(c) {
+  if (c.type === 'potard') return [c.taille + 24, c.taille + 24];
+  if (c.type === 'fader') return [40, 100];
+  return c.modele === 'normal' ? [46, 76] : [30, 50];
+}
+function nb(c) { return c.type === 'inter' ? 2 : FR; }
+function dessiner(c) {
+  const [w, h] = cadre(c), i = Math.round(c.v * (nb(c) - 1));
+  c.el.style.backgroundPosition = `0 ${-i * h}px`;
+  c.val.textContent = c.type === 'inter' ? (c.v ? 'ON' : 'OFF') : Math.round(c.v * 100) + ' %';
+}
+function construire() {
+  scene.innerHTML = '';
+  const [fond, a, cc] = document.getElementById('plugin').value.split('|');
+  acc = a; col = cc; res = document.getElementById('res').value;
+  scene.style.backgroundImage = `url(fonds/${fond}${res}.png)`;
+  const ps = panneaux.map(p => { const d = document.createElement('div'); d.className = 'panneau'; Object.assign(d.style, { left: p.x + 'px', top: p.y + 'px', width: p.w + 'px' }); d.innerHTML = `<div class="titre">${p.t}</div><div class="rang"></div>`; scene.appendChild(d); return d.querySelector('.rang'); });
+  let erreurs = 0;
+  controles.forEach(c => {
+    const [w, h] = cadre(c), f = fichier(c);
+    const box = document.createElement('div'); box.className = 'ctl';
+    const sp = document.createElement('div'); sp.className = 'sprite' + (c.type === 'inter' ? ' bascule' : '');
+    Object.assign(sp.style, { width: w + 'px', height: h + 'px', backgroundImage: `url(${f})`, backgroundSize: `${w}px ${h * nb(c)}px` });
+    const test = new Image(); test.onerror = () => { erreurs++; document.getElementById('etat').innerHTML = `<span class="err">${erreurs} image(s) introuvable(s), par ex. ${f}</span>`; }; test.src = f;
+    const l = document.createElement('div'); l.className = 'lbl'; l.textContent = c.lbl;
+    const v = document.createElement('div'); v.className = 'val'; v.style.color = col;
+    box.append(sp, l, v); ps[c.p].appendChild(box);
+    c.el = sp; c.val = v; dessiner(c);
+    if (c.type === 'inter') { sp.onclick = () => { c.v = c.v ? 0 : 1; dessiner(c); }; return; }
+    sp.ondblclick = () => { c.v = c.def; dessiner(c); };
+    sp.onpointerdown = e => {
+      sp.setPointerCapture(e.pointerId); let y0 = e.clientY;
+      sp.onpointermove = m => { const d = (y0 - m.clientY) / (m.shiftKey ? 1200 : 150); y0 = m.clientY; c.v = Math.max(0, Math.min(1, c.v + d)); dessiner(c); };
+      sp.onpointerup = () => { sp.onpointermove = null; };
+    };
+  });
+  document.getElementById('etat').textContent = `accent ${acc} · ${res || '1x'}`;
+}
+document.getElementById('plugin').onchange = construire;
+document.getElementById('res').onchange = construire;
+construire();
+</script>
+</body>
+</html>

@@ -12,12 +12,13 @@ Toute la documentation du dépôt, réunie ici.
 
 Version en ligne du manuel (doc Claude, éditable) : https://claude.ai/artifact/GAUVAv8dan3uhesE5s9PaG
 
-## Interface
+## Charte graphique et interface
 
-- [../docs/interface/](../docs/interface/) : captures @2x des neuf plugins, en apparence sobre et psy (RandSynth et RandSynth FX : pages Synthé, LFO, Vocodeur).
-- [../docs/fonds/](../docs/fonds/) : références des fonds génératifs.
-- [sources/INSTRUCTIONS_Interface_Charte.md](sources/INSTRUCTIONS_Interface_Charte.md) : la charte d'intégration de l'interface (JUCE).
-- [sources/RandGamme_assets_LISEZMOI.md](sources/RandGamme_assets_LISEZMOI.md) : le LISEZMOI du pack de graphismes (potards, faders, glyphes, fonds).
+- [Charte_graphique/Charte_graphique.md](Charte_graphique/Charte_graphique.md) : la charte de toute la gamme (principes, accents et attracteurs des six plugins, typographie, couleurs, châssis, composants, fonds, écrans).
+- [Charte_graphique/Instructions_integration_JUCE.md](Charte_graphique/Instructions_integration_JUCE.md) : les instructions d'origine pour intégrer l'interface dans JUCE.
+- [Charte_graphique/RandGamme_assets/](Charte_graphique/RandGamme_assets/LISEZMOI.md) : le pack de graphismes complet (potards, faders, interrupteurs, glyphes, fonds de référence, banc d'essai, générateurs), avec son LISEZMOI.
+- [../docs/interface/](../docs/interface/) : captures @2x de chaque plugin, en sobre et psy.
+- [../docs/fonds/](../docs/fonds/) : fonds de référence des nouveaux plugins.
 
 ## Makam Shifter
 

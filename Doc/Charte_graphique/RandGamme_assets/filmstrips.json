@@ -1,0 +1,511 @@
+[
+ {
+  "fichier": "potards/potard_40_cyan.png",
+  "images": 101,
+  "cadre": [
+   64,
+   64
+  ],
+  "diametre": 40,
+  "accent": "#5cc8ff",
+  "bipolaire": false
+ },
+ {
+  "fichier": "potards/potard_40_cyan_bipolaire.png",
+  "images": 101,
+  "cadre": [
+   64,
+   64
+  ],
+  "diametre": 40,
+  "accent": "#5cc8ff",
+  "bipolaire": true
+ },
+ {
+  "fichier": "potards/potard_52_cyan.png",
+  "images": 101,
+  "cadre": [
+   76,
+   76
+  ],
+  "diametre": 52,
+  "accent": "#5cc8ff",
+  "bipolaire": false
+ },
+ {
+  "fichier": "potards/potard_52_cyan_bipolaire.png",
+  "images": 101,
+  "cadre": [
+   76,
+   76
+  ],
+  "diametre": 52,
+  "accent": "#5cc8ff",
+  "bipolaire": true
+ },
+ {
+  "fichier": "potards/potard_62_cyan.png",
+  "images": 101,
+  "cadre": [
+   86,
+   86
+  ],
+  "diametre": 62,
+  "accent": "#5cc8ff",
+  "bipolaire": false
+ },
+ {
+  "fichier": "potards/potard_62_cyan_bipolaire.png",
+  "images": 101,
+  "cadre": [
+   86,
+   86
+  ],
+  "diametre": 62,
+  "accent": "#5cc8ff",
+  "bipolaire": true
+ },
+ {
+  "fichier": "potards/potard_76_cyan.png",
+  "images": 101,
+  "cadre": [
+   100,
+   100
+  ],
+  "diametre": 76,
+  "accent": "#5cc8ff",
+  "bipolaire": false
+ },
+ {
+  "fichier": "potards/potard_76_cyan_bipolaire.png",
+  "images": 101,
+  "cadre": [
+   100,
+   100
+  ],
+  "diametre": 76,
+  "accent": "#5cc8ff",
+  "bipolaire": true
+ },
+ {
+  "fichier": "faders/fader_cyan.png",
+  "images": 101,
+  "cadre": [
+   40,
+   100
+  ],
+  "accent": "#5cc8ff"
+ },
+ {
+  "fichier": "potards/potard_40_vert-eau.png",
+  "images": 101,
+  "cadre": [
+   64,
+   64
+  ],
+  "diametre": 40,
+  "accent": "#5fe0c0",
+  "bipolaire": false
+ },
+ {
+  "fichier": "potards/potard_40_vert-eau_bipolaire.png",
+  "images": 101,
+  "cadre": [
+   64,
+   64
+  ],
+  "diametre": 40,
+  "accent": "#5fe0c0",
+  "bipolaire": true
+ },
+ {
+  "fichier": "potards/potard_52_vert-eau.png",
+  "images": 101,
+  "cadre": [
+   76,
+   76
+  ],
+  "diametre": 52,
+  "accent": "#5fe0c0",
+  "bipolaire": false
+ },
+ {
+  "fichier": "potards/potard_52_vert-eau_bipolaire.png",
+  "images": 101,
+  "cadre": [
+   76,
+   76
+  ],
+  "diametre": 52,
+  "accent": "#5fe0c0",
+  "bipolaire": true
+ },
+ {
+  "fichier": "potards/potard_62_vert-eau.png",
+  "images": 101,
+  "cadre": [
+   86,
+   86
+  ],
+  "diametre": 62,
+  "accent": "#5fe0c0",
+  "bipolaire": false
+ },
+ {
+  "fichier": "potards/potard_62_vert-eau_bipolaire.png",
+  "images": 101,
+  "cadre": [
+   86,
+   86
+  ],
+  "diametre": 62,
+  "accent": "#5fe0c0",
+  "bipolaire": true
+ },
+ {
+  "fichier": "potards/potard_76_vert-eau.png",
+  "images": 101,
+  "cadre": [
+   100,
+   100
+  ],
+  "diametre": 76,
+  "accent": "#5fe0c0",
+  "bipolaire": false
+ },
+ {
+  "fichier": "potards/potard_76_vert-eau_bipolaire.png",
+  "images": 101,
+  "cadre": [
+   100,
+   100
+  ],
+  "diametre": 76,
+  "accent": "#5fe0c0",
+  "bipolaire": true
+ },
+ {
+  "fichier": "faders/fader_vert-eau.png",
+  "images": 101,
+  "cadre": [
+   40,
+   100
+  ],
+  "accent": "#5fe0c0"
+ },
+ {
+  "fichier": "potards/potard_40_rouge.png",
+  "images": 101,
+  "cadre": [
+   64,
+   64
+  ],
+  "diametre": 40,
+  "accent": "#ff6b78",
+  "bipolaire": false
+ },
+ {
+  "fichier": "potards/potard_40_rouge_bipolaire.png",
+  "images": 101,
+  "cadre": [
+   64,
+   64
+  ],
+  "diametre": 40,
+  "accent": "#ff6b78",
+  "bipolaire": true
+ },
+ {
+  "fichier": "potards/potard_52_rouge.png",
+  "images": 101,
+  "cadre": [
+   76,
+   76
+  ],
+  "diametre": 52,
+  "accent": "#ff6b78",
+  "bipolaire": false
+ },
+ {
+  "fichier": "potards/potard_52_rouge_bipolaire.png",
+  "images": 101,
+  "cadre": [
+   76,
+   76
+  ],
+  "diametre": 52,
+  "accent": "#ff6b78",
+  "bipolaire": true
+ },
+ {
+  "fichier": "potards/potard_62_rouge.png",
+  "images": 101,
+  "cadre": [
+   86,
+   86
+  ],
+  "diametre": 62,
+  "accent": "#ff6b78",
+  "bipolaire": false
+ },
+ {
+  "fichier": "potards/potard_62_rouge_bipolaire.png",
+  "images": 101,
+  "cadre": [
+   86,
+   86
+  ],
+  "diametre": 62,
+  "accent": "#ff6b78",
+  "bipolaire": true
+ },
+ {
+  "fichier": "potards/potard_76_rouge.png",
+  "images": 101,
+  "cadre": [
+   100,
+   100
+  ],
+  "diametre": 76,
+  "accent": "#ff6b78",
+  "bipolaire": false
+ },
+ {
+  "fichier": "potards/potard_76_rouge_bipolaire.png",
+  "images": 101,
+  "cadre": [
+   100,
+   100
+  ],
+  "diametre": 76,
+  "accent": "#ff6b78",
+  "bipolaire": true
+ },
+ {
+  "fichier": "faders/fader_rouge.png",
+  "images": 101,
+  "cadre": [
+   40,
+   100
+  ],
+  "accent": "#ff6b78"
+ },
+ {
+  "fichier": "potards/potard_40_neon-cyan.png",
+  "images": 101,
+  "cadre": [
+   64,
+   64
+  ],
+  "diametre": 40,
+  "accent": "#3fe9ff",
+  "bipolaire": false
+ },
+ {
+  "fichier": "potards/potard_40_neon-cyan_bipolaire.png",
+  "images": 101,
+  "cadre": [
+   64,
+   64
+  ],
+  "diametre": 40,
+  "accent": "#3fe9ff",
+  "bipolaire": true
+ },
+ {
+  "fichier": "potards/potard_52_neon-cyan.png",
+  "images": 101,
+  "cadre": [
+   76,
+   76
+  ],
+  "diametre": 52,
+  "accent": "#3fe9ff",
+  "bipolaire": false
+ },
+ {
+  "fichier": "potards/potard_52_neon-cyan_bipolaire.png",
+  "images": 101,
+  "cadre": [
+   76,
+   76
+  ],
+  "diametre": 52,
+  "accent": "#3fe9ff",
+  "bipolaire": true
+ },
+ {
+  "fichier": "potards/potard_62_neon-cyan.png",
+  "images": 101,
+  "cadre": [
+   86,
+   86
+  ],
+  "diametre": 62,
+  "accent": "#3fe9ff",
+  "bipolaire": false
+ },
+ {
+  "fichier": "potards/potard_62_neon-cyan_bipolaire.png",
+  "images": 101,
+  "cadre": [
+   86,
+   86
+  ],
+  "diametre": 62,
+  "accent": "#3fe9ff",
+  "bipolaire": true
+ },
+ {
+  "fichier": "potards/potard_76_neon-cyan.png",
+  "images": 101,
+  "cadre": [
+   100,
+   100
+  ],
+  "diametre": 76,
+  "accent": "#3fe9ff",
+  "bipolaire": false
+ },
+ {
+  "fichier": "potards/potard_76_neon-cyan_bipolaire.png",
+  "images": 101,
+  "cadre": [
+   100,
+   100
+  ],
+  "diametre": 76,
+  "accent": "#3fe9ff",
+  "bipolaire": true
+ },
+ {
+  "fichier": "faders/fader_neon-cyan.png",
+  "images": 101,
+  "cadre": [
+   40,
+   100
+  ],
+  "accent": "#3fe9ff"
+ },
+ {
+  "fichier": "potards/potard_40_jaune.png",
+  "images": 101,
+  "cadre": [
+   64,
+   64
+  ],
+  "diametre": 40,
+  "accent": "#ffe14a",
+  "bipolaire": false
+ },
+ {
+  "fichier": "potards/potard_40_jaune_bipolaire.png",
+  "images": 101,
+  "cadre": [
+   64,
+   64
+  ],
+  "diametre": 40,
+  "accent": "#ffe14a",
+  "bipolaire": true
+ },
+ {
+  "fichier": "potards/potard_52_jaune.png",
+  "images": 101,
+  "cadre": [
+   76,
+   76
+  ],
+  "diametre": 52,
+  "accent": "#ffe14a",
+  "bipolaire": false
+ },
+ {
+  "fichier": "potards/potard_52_jaune_bipolaire.png",
+  "images": 101,
+  "cadre": [
+   76,
+   76
+  ],
+  "diametre": 52,
+  "accent": "#ffe14a",
+  "bipolaire": true
+ },
+ {
+  "fichier": "potards/potard_62_jaune.png",
+  "images": 101,
+  "cadre": [
+   86,
+   86
+  ],
+  "diametre": 62,
+  "accent": "#ffe14a",
+  "bipolaire": false
+ },
+ {
+  "fichier": "potards/potard_62_jaune_bipolaire.png",
+  "images": 101,
+  "cadre": [
+   86,
+   86
+  ],
+  "diametre": 62,
+  "accent": "#ffe14a",
+  "bipolaire": true
+ },
+ {
+  "fichier": "potards/potard_76_jaune.png",
+  "images": 101,
+  "cadre": [
+   100,
+   100
+  ],
+  "diametre": 76,
+  "accent": "#ffe14a",
+  "bipolaire": false
+ },
+ {
+  "fichier": "potards/potard_76_jaune_bipolaire.png",
+  "images": 101,
+  "cadre": [
+   100,
+   100
+  ],
+  "diametre": 76,
+  "accent": "#ffe14a",
+  "bipolaire": true
+ },
+ {
+  "fichier": "faders/fader_jaune.png",
+  "images": 101,
+  "cadre": [
+   40,
+   100
+  ],
+  "accent": "#ffe14a"
+ },
+ {
+  "fichier": "interrupteurs/interrupteur_normal.png",
+  "images": 2,
+  "ordre": [
+   "off",
+   "on"
+  ],
+  "cadre": [
+   46,
+   76
+  ]
+ },
+ {
+  "fichier": "interrupteurs/interrupteur_compact.png",
+  "images": 2,
+  "ordre": [
+   "off",
+   "on"
+  ],
+  "cadre": [
+   30,
+   50
+  ]
+ }
+]

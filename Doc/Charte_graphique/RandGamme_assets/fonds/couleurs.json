@@ -1,0 +1,52 @@
+[
+  {
+    "name": "randlfo_lorenz_sobre",
+    "bg": "#141414",
+    "accent": "#5cc8ff"
+  },
+  {
+    "name": "randlfo_lorenz_psy-neon",
+    "bg": "#10051f",
+    "accent": "#3fe9ff"
+  },
+  {
+    "name": "randsynth_aizawa_sobre",
+    "bg": "#141414",
+    "accent": "#5fe0c0"
+  },
+  {
+    "name": "randsynth_aizawa_psy-taches",
+    "bg": "#2a0c55",
+    "accent": "#3fe9ff"
+  },
+  {
+    "name": "randguitar_rossler_sobre",
+    "bg": "#141414",
+    "accent": "#ff6b78"
+  },
+  {
+    "name": "randguitar_rossler_psy-arcenciel",
+    "bg": "#0b0612",
+    "accent": "#ffe14a"
+  },
+  {
+    "name": "explorations/A_vagues",
+    "bg": "#070707",
+    "accent": "#3fd8f2"
+  },
+  {
+    "name": "explorations/B_contours",
+    "bg": "#03040a",
+    "accent": "#5fb0ff"
+  },
+  {
+    "name": "explorations/C_points",
+    "bg": "#050505",
+    "accent": "#8fe3ff"
+  },
+  {
+    "name": "explorations/D_psyche-rayures",
+    "bg": "#4b14b8",
+    "accent": "#3fe9ff"
+  }
+]
