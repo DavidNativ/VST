@@ -1,5 +1,7 @@
 # Gamme Rand — plugins VST3 / Standalone (JUCE 8)
 
+> Toute la documentation (manuel, cahiers des charges, charte, rapports de tests) est réunie dans [Doc/](Doc/README.md).
+
 Ce dépôt contient la gamme de plugins **Rand** (CMake à la racine) et **Makam Shifter** (projet séparé, dossier
 [`MakamShifter/`](MakamShifter/README.md)).
 
