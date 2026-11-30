@@ -18,6 +18,34 @@ Compiler la gamme Rand : `cmake -B build -DCMAKE_BUILD_TYPE=Release && cmake --b
 (JUCE est téléchargé automatiquement, ou `-DJUCE_DIR=<chemin>`). Makam Shifter se compile de la même façon depuis
 `MakamShifter/`.
 
+## Les plugins en images
+
+Chaque plugin existe en deux apparences, **sobre** et **psy** (réglage de session). Cliquer sur une image pour l'agrandir.
+
+<table>
+<tr><th></th><th>Sobre</th><th>Psy</th></tr>
+<tr><th>RandSynth</th><td><a href="docs/interface/randsynth_sobre_synthe@2x.png"><img src="docs/interface/randsynth_sobre_synthe@2x.png" alt="RandSynth sobre" width="400"></a></td><td><a href="docs/interface/randsynth_psy_synthe@2x.png"><img src="docs/interface/randsynth_psy_synthe@2x.png" alt="RandSynth psy" width="400"></a></td></tr>
+<tr><th>RandSynth FX</th><td><a href="docs/interface/randsynthfx_sobre_vocodeur@2x.png"><img src="docs/interface/randsynthfx_sobre_vocodeur@2x.png" alt="RandSynth FX sobre" width="400"></a></td><td><a href="docs/interface/randsynthfx_psy_vocodeur@2x.png"><img src="docs/interface/randsynthfx_psy_vocodeur@2x.png" alt="RandSynth FX psy" width="400"></a></td></tr>
+<tr><th>RandGuitar</th><td><a href="docs/interface/randguitar_sobre@2x.png"><img src="docs/interface/randguitar_sobre@2x.png" alt="RandGuitar sobre" width="400"></a></td><td><a href="docs/interface/randguitar_psy@2x.png"><img src="docs/interface/randguitar_psy@2x.png" alt="RandGuitar psy" width="400"></a></td></tr>
+<tr><th>RandSpark</th><td><a href="docs/interface/randspark_sobre@2x.png"><img src="docs/interface/randspark_sobre@2x.png" alt="RandSpark sobre" width="400"></a></td><td><a href="docs/interface/randspark_psy@2x.png"><img src="docs/interface/randspark_psy@2x.png" alt="RandSpark psy" width="400"></a></td></tr>
+<tr><th>RandFlamenco</th><td><a href="docs/interface/randflamenco_sobre@2x.png"><img src="docs/interface/randflamenco_sobre@2x.png" alt="RandFlamenco sobre" width="400"></a></td><td><a href="docs/interface/randflamenco_psy@2x.png"><img src="docs/interface/randflamenco_psy@2x.png" alt="RandFlamenco psy" width="400"></a></td></tr>
+<tr><th>RandTaraf</th><td><a href="docs/interface/randtaraf_sobre@2x.png"><img src="docs/interface/randtaraf_sobre@2x.png" alt="RandTaraf sobre" width="400"></a></td><td><a href="docs/interface/randtaraf_psy@2x.png"><img src="docs/interface/randtaraf_psy@2x.png" alt="RandTaraf psy" width="400"></a></td></tr>
+</table>
+
+Pages supplémentaires de RandSynth et RandSynth FX :
+
+<table>
+<tr><th></th><th>Sobre</th><th>Psy</th></tr>
+<tr><th>RandSynth · LFO</th><td><a href="docs/interface/randsynth_sobre_lfo@2x.png"><img src="docs/interface/randsynth_sobre_lfo@2x.png" alt="RandSynth LFO sobre" width="400"></a></td><td><a href="docs/interface/randsynth_psy_lfo@2x.png"><img src="docs/interface/randsynth_psy_lfo@2x.png" alt="RandSynth LFO psy" width="400"></a></td></tr>
+<tr><th>RandSynth · Vocodeur</th><td><a href="docs/interface/randsynth_sobre_vocodeur@2x.png"><img src="docs/interface/randsynth_sobre_vocodeur@2x.png" alt="RandSynth Vocodeur sobre" width="400"></a></td><td><a href="docs/interface/randsynth_psy_vocodeur@2x.png"><img src="docs/interface/randsynth_psy_vocodeur@2x.png" alt="RandSynth Vocodeur psy" width="400"></a></td></tr>
+<tr><th>RandSynth FX · LFO</th><td><a href="docs/interface/randsynthfx_sobre_lfo@2x.png"><img src="docs/interface/randsynthfx_sobre_lfo@2x.png" alt="RandSynth FX LFO sobre" width="400"></a></td><td><a href="docs/interface/randsynthfx_psy_lfo@2x.png"><img src="docs/interface/randsynthfx_psy_lfo@2x.png" alt="RandSynth FX LFO psy" width="400"></a></td></tr>
+<tr><th>RandSynth FX · Synthé</th><td><a href="docs/interface/randsynthfx_sobre_synthe@2x.png"><img src="docs/interface/randsynthfx_sobre_synthe@2x.png" alt="RandSynth FX Synthé sobre" width="400"></a></td><td><a href="docs/interface/randsynthfx_psy_synthe@2x.png"><img src="docs/interface/randsynthfx_psy_synthe@2x.png" alt="RandSynth FX Synthé psy" width="400"></a></td></tr>
+</table>
+
+Makam Shifter (interface v0.2, hors charte Rand) :
+
+<a href="MakamShifter/demos/interface_v0.2.png"><img src="MakamShifter/demos/interface_v0.2.png" alt="Makam Shifter" width="600"></a>
+
 # RandSynth — VST3
 
 Portage en plugin VST3 (JUCE 8) de l'instrument Max for Live **RandSynth** : 4 voix, moteur d'événements aléatoires,
