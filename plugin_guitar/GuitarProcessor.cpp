@@ -141,6 +141,7 @@ void RandGuitarProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::
     for (int i = 0; i < n; ++i)
     {
         double l = L[i], r = R != nullptr ? R[i] : L[i];
+        const float inPeak = (float) std::max (std::fabs (l), std::fabs (r));   // ce que le tampon enregistre
         ctx.ppq = ppq0 + i * ppqPerSample;
         guitar.process (l, r, ctx);
         if (switchPhase == 1)
@@ -158,7 +159,7 @@ void RandGuitarProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::
         if (R != nullptr) R[i] = (float) r;
 
         // aperçu du tampon : crête de l'entrée par case (8 s / kOverview)
-        overviewPeak = std::max (overviewPeak, (float) std::fabs (l));
+        overviewPeak = std::max (overviewPeak, inPeak);
         if (++overviewCount >= (int64_t) (rnd::RandGranular::kBufferSeconds * sr / kOverview) && ! gp.gran.freeze)
         {
             overview[(size_t) overviewCursor].store (overviewPeak, std::memory_order_relaxed);

@@ -16,7 +16,7 @@ public:
 
     static constexpr int kBaseW = randui::kW, kBaseH = randui::kH;
 
-    void showPage (int) {}
+    void showPage (int page);   // 0 = COMPÁS, 1 = MOTIFS
     void setPsy (bool psy);
     juce::Image snapshot (bool psy, float scale = 2.0f);
 

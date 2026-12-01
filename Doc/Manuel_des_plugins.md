@@ -1,4 +1,4 @@
-# Manuel des plugins — RandSynth, RandSynth FX, RandGuitar, Makam Shifter
+# Manuel des plugins — RandSynth, RandSynth FX, RandGuitar, RandFlamenco, Makam Shifter
 
 > Export du doc « Manuel des plugins » (29 nov. 2026). Il décrit RandSynth / RandSynth FX / RandGuitar v0.6 et Makam Shifter v0.2, avec l'interface d'avant la v0.8. Pour le coupe-bas (v0.6.1), les presets (v0.7), la nouvelle interface (v0.8), RandSpark (v0.9), RandFlamenco et RandTaraf (v0.10), voir le [README](../README.md) à la racine.
 
@@ -56,6 +56,18 @@ Xcode et CMake, puis les mêmes commandes (`-G Xcode` ou Ninja). Seul Makam Shif
 
 Un `.vst3` est un dossier : le copier en entier. Le runtime C++ est lié statiquement, rien d'autre à installer sur une autre machine.
 
+### Rassembler les fichiers compilés (script)
+
+`tools\collecter_binaires.bat` (double-clic) copie tous les `.vst3` et `.exe` compilés par Visual Studio (gamme Rand et Makam Shifter, configuration Release) dans `compiled_latest\VST3` et `compiled_latest\Standalone`. Il fouille `build\`, `MakamShifter\build\` et `out\build\` (Visual Studio en mode « Ouvrir un dossier »), et remplace les anciennes versions.
+
+```
+tools\collecter_binaires.bat D:\Musique\Plugins          (dossier de destination au choix)
+tools\collecter_binaires.bat D:\Musique\Plugins Debug    (autre configuration)
+powershell -ExecutionPolicy Bypass -File tools\collecter_binaires.ps1 -Destination D:\Plugins -InstallVst3
+```
+
+`-InstallVst3` copie en plus les `.vst3` dans `C:\Program Files\Common Files\VST3\` (demande les droits administrateur) ; il reste à relancer l'analyse des plugins dans Live.
+
 ### Installer dans Live
 
 1. Copier les `.vst3` dans `C:\Program Files\Common Files\VST3\` (Mac : `~/Library/Audio/Plug-Ins/VST3/`, l'AU dans `~/Library/Audio/Plug-Ins/Components/`).
@@ -66,6 +78,12 @@ Un `.vst3` est un dossier : le copier en entier. Le runtime C++ est lié statiqu
 
 - Tampon de 64 ou 128 échantillons pour jouer en direct (Préférences > Audio). Sous Windows, utiliser le pilote ASIO de la carte son.
 - Latence ajoutée par les plugins, annoncée à Live (qui la compense à l'enregistrement) : RandSynth 12 échantillons en ×2 (0 sinon) ; RandGuitar 28 échantillons quel que soit le réglage ; Makam Shifter = l'anticipation, 5 ms par défaut.
+
+## Commun à tous les plugins Rand
+
+- **Onglets** : les plugins à plusieurs pages (RandSynth, RandSynth FX, RandFlamenco) affichent leurs pages en haut à gauche, sous le nom du plugin. La page active est soulignée.
+- **Aide contextuelle** : la barre du bas décrit le réglage survolé (rôle, plage, valeur par défaut, valeur actuelle). Le bouton **?** ouvre l'aide générale du plugin ; un clic la ferme.
+- **Potards modulés** (RandSynth, RandSynth FX) : un réglage visé par un slot du LFO bouge en direct avec la modulation ; un petit triangle marque la valeur réglée.
 
 ## RandSynth et RandSynth FX
 
@@ -135,6 +153,7 @@ Un LFO aléatoire interne, le moteur de RandLFO : lui aussi enchaîne des évén
 - Cibles appliquées en continu (lissées 2 ms) : Hauteur, Volume, Largeur, Dirty/Clean, Désaccord, **Voc. Formants**.
 - Cibles lues au début de chaque événement du synthé : Dispersion, Pér. min/max, Amp min/max, les 6 poids, Rappel, Lissage.
 - Voc. Formants suit toujours le LFO global, même en mode Par voix.
+- À l'écran, chaque potard ou fader ciblé suit la modulation en direct (LFO global, ou celui de la voix 1 en mode Par voix) ; le triangle blanc marque la valeur réglée, celle que l'on tourne.
 
 ### Page VOCODEUR
 
@@ -204,7 +223,7 @@ Un effet pour la guitare elle-même, en deux modules en série : une distorsion 
 
 ### Page DISTORSION
 
-À chaque événement, une famille de courbe est tirée selon les poids, puis un drive, un biais, un ton et un paramètre propre à la courbe. L'écran montre la courbe en cours.
+À chaque événement, une famille de courbe est tirée selon les poids, puis un drive, un biais, un ton et un paramètre propre à la courbe. **La LED sous chaque fader de famille s'allume quand cette famille est tirée** : on voit la distorsion changer de courbe au fil des événements.
 
 | Réglage | Plage (défaut) | Effet |
 | --- | --- | --- |
@@ -224,7 +243,7 @@ Un effet pour la guitare elle-même, en deux modules en série : une distorsion 
 
 ### Page GRANULAIRE
 
-Un tampon de 8 s enregistre la guitare en permanence. À chaque événement, un grain est lu un peu en arrière, à une vitesse et dans un sens tirés au sort. L'écran montre le tampon et les grains en cours.
+Un tampon de 8 s enregistre la guitare en permanence. À chaque événement, un grain est lu un peu en arrière, à une vitesse et dans un sens tirés au sort. **L'écran TAMPON** (panneau TAMPON & SORTIE) montre les 8 dernières secondes de guitare (la plus récente à droite), la zone teintée où les grains vont chercher (Recul min / max), un trait par couche pour le grain en lecture, et GEL quand le tampon est figé.
 
 | Réglage | Plage (défaut) | Effet |
 | --- | --- | --- |
@@ -240,6 +259,17 @@ Un tampon de 8 s enregistre la guitare en permanence. À chaque événement, un 
 | Mix / Niveau | 0–100 % (60 %) / ±24 dB |  |
 
 Un grain ne dépasse jamais la tête d'enregistrement : il ne lit pas le « futur ». CPU mesuré : granulaire 4 couches environ 1,5 % d'un cœur, distorsion ×4 environ 4,5 à 7 %.
+
+## RandFlamenco : motifs rythmiques personnalisés
+
+Onglet **MOTIFS** : chaque palo (soleá, bulería, alegrías, seguiriya, tangos, rumba, samba, partido alto) a son motif d'origine, et peut recevoir un motif **PERSO**.
+
+- **Grille** : une colonne par pas du cycle (croches ; doubles croches en samba), les numéros des temps comptés comme le palo (le 12 en tête en bulería), le pas en cours éclairé.
+- **Ligne ACCENTS** : un bloc par temps. Les accents perso servent au métronome (clic fort), à l'horloge du compás et au suivi SEGUIR, qui aligne le premier temps sur eux.
+- **Lignes d'instruments** : palmas claras, palmas sordas, cajón grave, cajón slap (samba : surdo, tamborim, ganzá, agogô). Clic : `.` → `x` (faible) → `X` (fort) → `?` (coup possible, tiré selon VARIATION). Clic droit ou Ctrl : en arrière. Glisser : peint la même valeur.
+- **ORIGINE / PERSO** : bascule le palo entre son motif d'origine et le motif perso. Toute modification passe le palo en PERSO (le motif d'origine est copié d'abord). **COPIER L'ORIGINE** repart du motif d'origine, **TOUT EFFACER** d'une grille vide.
+- PALMEROS, VARIATION, REMATE et HUMAIN s'appliquent aussi au motif perso ; SON choisit les instruments qui jouent (le clic suit les temps et leurs accents).
+- Les motifs perso sont enregistrés avec la session (état du plugin) et avec les presets enregistrés ; un preset sans motif perso remet les motifs d'origine. Le nombre de temps et la subdivision restent ceux du palo.
 
 ## Makam Shifter
 

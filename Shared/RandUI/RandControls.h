@@ -35,6 +35,19 @@ public:
     }
     juce::RangedAudioParameter* getParam() const noexcept { return param; }
     float norm() const { return param != nullptr ? param->getValue() : 0.0f; }
+
+    // Modulation affichée (LFO interne) : source qui rend la valeur modulée normalisée (0..1), ou < 0 si la
+    // cible n'est pas modulée. Le contrôle montre la valeur modulée ; un repère marque la valeur réglée.
+    void setModulationSource (std::function<float()> f) { modSource = std::move (f); }
+    bool hasModulationSource() const noexcept { return (bool) modSource; }
+    // appelé par le Timer de l'éditeur : redessine si la valeur modulée a bougé
+    void tickModulation()
+    {
+        const float m = modSource ? modSource() : -1.0f;
+        if (std::abs (m - shownMod) > 0.002f || ((m < 0) != (shownMod < 0))) { shownMod = m; repaint(); }
+    }
+    bool isModulated() const noexcept { return shownMod >= 0.0f && param != nullptr; }
+    float displayNorm() const noexcept { return isModulated() ? shownMod : norm(); }
     void themeChanged (const Theme& t) override { theme = t; reloadImages(); repaint(); }
 
     juce::String valueText() const
@@ -70,6 +83,8 @@ protected:
     Theme theme;
     juce::RangedAudioParameter* param = nullptr;
     std::unique_ptr<juce::ParameterAttachment> attachment;
+    std::function<float()> modSource;
+    float shownMod = -1.0f;
 };
 
 // glisser vertical relatif (≈ 150 px pour toute la course, Maj = × 1/8), double-clic = défaut, molette
@@ -140,6 +155,13 @@ inline void drawFrame (juce::Graphics& g, const juce::Image& strip, int frames, 
                  juce::roundToInt (dest.getHeight()), 0, i * fh, fw, fh);
 }
 
+// ---------------------------------------------------------------- LED (image 0 = éteinte, 1 = allumée)
+inline void drawLed (juce::Graphics& g, const Theme& t, juce::Point<float> c, bool on)
+{
+    const auto img = image ("led_" + t.accentFile + "@2x.png");
+    drawFrame (g, img, 2, on ? 1 : 0, juce::Rectangle<float> (12, 12).withCentre (c));
+}
+
 // ---------------------------------------------------------------- potard
 class Knob final : public DragControl
 {
@@ -160,7 +182,18 @@ public:
         {
             juce::Graphics::ScopedSaveState s (g);
             if (! isEnabled()) g.setOpacity (0.35f);
-            drawFrame (g, strip, 101, param != nullptr ? juce::roundToInt (norm() * 100.0f) : (bip ? 50 : 0), fr);
+            drawFrame (g, strip, 101, param != nullptr ? juce::roundToInt (displayNorm() * 100.0f) : (bip ? 50 : 0), fr);
+        }
+        if (isModulated())
+        {
+            // repère de la valeur réglée : petit triangle sur le bord de la couronne, pointé vers le centre
+            const float a = juce::degreesToRadians (-135.0f + 270.0f * norm());
+            const auto c = fr.getCentre();
+            const float r0 = (float) d * 0.5f + 7.0f;
+            juce::Path tri;
+            tri.addTriangle (0.0f, -r0 + 1.0f, -3.2f, -r0 - 5.0f, 3.2f, -r0 - 5.0f);
+            g.setColour (col::text);
+            g.fillPath (tri, juce::AffineTransform::rotation (a).translated (c.x, c.y));
         }
         drawLabelValue (g, juce::Rectangle<float> (0, 12.0f + (float) d + 1.0f, (float) getWidth(), 27.0f), label, valueText(),
                         theme, isEnabled(), d <= 40 ? 11.0f : 12.0f);
@@ -186,7 +219,15 @@ public:
     {
         icon = juce::Drawable::parseSVGPath (svgPath);
     }
-    static int heightFor() { return 140; }
+    static int heightFor (bool withLed = false) { return withLed ? 142 : 140; }
+    // LED d'état (0 = éteinte … 1 = allumée), lue à chaque tick ; tickLed() redessine si elle change
+    void setLedSource (std::function<float()> f) { ledSource = std::move (f); }
+    void tickLed()
+    {
+        if (! ledSource) return;
+        const float v = ledSource();
+        if (std::abs (v - shownLed) > 0.02f) { shownLed = v; repaint(); }
+    }
 
     void paint (juce::Graphics& g) override
     {
@@ -194,15 +235,38 @@ public:
         {
             juce::Graphics::ScopedSaveState s (g);
             if (! isEnabled()) g.setOpacity (0.35f);
-            drawFrame (g, strip, 101, juce::roundToInt (norm() * 100.0f), fr);
+            drawFrame (g, strip, 101, juce::roundToInt (displayNorm() * 100.0f), fr);
+        }
+        if (isModulated())
+        {
+            // repère de la valeur réglée, à gauche du rail (même course que le curseur de la filmstrip)
+            const float y = 24.0f + (1.0f - norm()) * 60.0f;   // centre du curseur dans le cadre 40 × 100
+            juce::Path tri;
+            tri.addTriangle (fr.getX() + 6.0f, y - 3.5f, fr.getX() + 6.0f, y + 3.5f, fr.getX() + 11.0f, y);
+            g.setColour (col::text);
+            g.fillPath (tri);
         }
         // icône : allumée si le poids n'est pas nul (la lumière indique l'état)
         const bool lit = isEnabled() && norm() > 0.001f;
-        auto ib = juce::Rectangle<float> (((float) getWidth() - 26.0f) * 0.5f, 96.0f, 26.0f, 14.0f);
+        // avec LED : icône un peu plus basse et plus plate, LED dessous, étiquette décalée de 2 px (hauteur 142)
+        auto ib = ledSource ? juce::Rectangle<float> (((float) getWidth() - 24.0f) * 0.5f, 91.0f, 24.0f, 10.0f)
+                            : juce::Rectangle<float> (((float) getWidth() - 26.0f) * 0.5f, 96.0f, 26.0f, 14.0f);
+        if (ledSource)
+        {
+            // LED d'état sous l'icône : allumée quand le moteur a tiré cette forme pour l'événement en cours
+            const float lv = juce::jlimit (0.0f, 1.0f, ledSource());
+            drawLed (g, theme, { (float) getWidth() * 0.5f, 108.0f }, false);
+            if (lv > 0.0f)
+            {
+                juce::Graphics::ScopedSaveState s (g);
+                g.setOpacity (lv);
+                drawLed (g, theme, { (float) getWidth() * 0.5f, 108.0f }, true);
+            }
+        }
         g.setColour (lit ? theme.accent : col::text3);
         g.strokePath (icon, juce::PathStrokeType (1.4f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded),
                       icon.getTransformToScaleToFit (ib.reduced (1.0f), false));
-        drawLabelValue (g, juce::Rectangle<float> (0, 112.0f, (float) getWidth(), 28.0f), label, valueText(), theme, isEnabled(), 11.0f, 0.06f);
+        drawLabelValue (g, juce::Rectangle<float> (0, ledSource ? 114.0f : 112.0f, (float) getWidth(), 28.0f), label, valueText(), theme, isEnabled(), 11.0f, 0.06f);
     }
 
 private:
@@ -210,14 +274,9 @@ private:
     juce::String label;
     juce::Path icon;
     juce::Image strip;
+    std::function<float()> ledSource;
+    float shownLed = -1.0f;
 };
-
-// ---------------------------------------------------------------- LED (image 0 = éteinte, 1 = allumée)
-inline void drawLed (juce::Graphics& g, const Theme& t, juce::Point<float> c, bool on)
-{
-    const auto img = image ("led_" + t.accentFile + "@2x.png");
-    drawFrame (g, img, 2, on ? 1 : 0, juce::Rectangle<float> (12, 12).withCentre (c));
-}
 
 // ---------------------------------------------------------------- interrupteur à levier
 // Lié à un booléen ou à un choix à deux valeurs. « Haut » = valeur 1 (ou l'inverse avec upIsOne = false).
@@ -379,7 +438,7 @@ private:
 class Choice final : public juce::ComboBox, public Themed
 {
 public:
-    explicit Choice (juce::RangedAudioParameter* p)
+    explicit Choice (juce::RangedAudioParameter* p) : param (p)
     {
         if (auto* c = dynamic_cast<juce::AudioParameterChoice*> (p))
         {
@@ -391,8 +450,10 @@ public:
             setEnabled (false);
     }
     void themeChanged (const Theme&) override { repaint(); }
+    juce::RangedAudioParameter* getParam() const noexcept { return param; }
 
 private:
+    juce::RangedAudioParameter* param;
     std::unique_ptr<juce::ComboBoxParameterAttachment> att;
 };
 

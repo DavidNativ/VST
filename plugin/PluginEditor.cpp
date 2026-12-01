@@ -479,9 +479,14 @@ public:
         }
 
         // ================= barre du bas : pages, presets, apparence
-        pages = &add (-1, std::make_unique<ModeSwitch> (juce::StringArray { U ("SYNTHÉ"), "LFO", "VOCODEUR" }), { kMargin, barY, 300, 28 });
-        presets = &add (-1, std::make_unique<PresetBar> (p.presets, *this), { kMargin + 300 + 24, barY, 380, 28 });
+        // pages : onglets en haut à gauche (dans l'en-tête)
+        setupTabs (*header, juce::StringArray { U ("SYNTHÉ"), "LFO", "VOCODEUR" });
+        presets = &add (-1, std::make_unique<PresetBar> (p.presets, *this), { kMargin, barY, 380, 28 });
         look = &add (-1, std::make_unique<ModeSwitch> (juce::StringArray { "SOBRE", "PSY" }), { kW - kMargin - 150, barY, 150, 28 });
+        addHelpBar (barY, randhelp::synth(), randhelp::synthGeneral (RandSynthProcessor::isFxVariant()));
+
+        // potards ciblés par le LFO : ils affichent la valeur modulée (repère : la valeur réglée)
+        setupModulation (P);
 
         P_frqmode = P (id::lfoFrqmode);
         P_frqlo = P (id::lfoFrqlo); P_frqhi = P (id::lfoFrqhi);
@@ -513,8 +518,62 @@ public:
         freqHi->setLabel (cycles ? "CYCLES MAX" : U ("FRÉQ. MAX"));
     }
 
-    ModeSwitch* pages = nullptr;
     ModeSwitch* look = nullptr;
+
+    // cible du LFO -> paramètre affiché ; valeur modulée calculée comme dans RandSynth::applyMod (espace de la cible)
+    void setupModulation (std::function<juce::RangedAudioParameter* (const juce::String&)> P)
+    {
+        static const std::pair<int, const char*> targets[] = {
+            { rnd::ModPitch, id::dpitch }, { rnd::ModSpread, id::spread }, { rnd::ModDurLo, id::durlo }, { rnd::ModDurHi, id::durhi },
+            { rnd::ModAmpLo, id::amplo }, { rnd::ModAmpHi, id::amphi }, { rnd::ModWSin, id::wsin }, { rnd::ModWTri, id::wtri },
+            { rnd::ModWSaw, id::wsaw }, { rnd::ModWRamp, id::wramp }, { rnd::ModWSqr, id::wsqr }, { rnd::ModWSil, id::wsil },
+            { rnd::ModPull, id::pull }, { rnd::ModSmoo, id::smoo }, { rnd::ModVol, id::vol }, { rnd::ModWidth, id::width },
+            { rnd::ModClean, id::clean }, { rnd::ModDetune, id::detune }, { rnd::ModVocFormant, id::vocFormant } };
+        for (int i = 0; i < rnd::ModParams::kSlots; ++i)
+        {
+            slotTarget[i] = P (id::modTarget (i));
+            slotDepth[i] = P (id::modDepth (i));
+            slotOffset[i] = P (id::modOffset (i));
+        }
+        forEachOwned ([&] (juce::Component& c)
+        {
+            auto* pc = dynamic_cast<ParamControl*> (&c);
+            if (pc == nullptr || pc->getParam() == nullptr) return;
+            auto* w = dynamic_cast<juce::AudioProcessorParameterWithID*> (pc->getParam());
+            if (w == nullptr) return;
+            for (auto& t : targets)
+                if (w->paramID == t.second)
+                {
+                    auto* prm = pc->getParam();
+                    const int tgt = t.first;
+                    pc->setModulationSource ([this, prm, tgt] { return modulatedNorm (prm, tgt); });
+                }
+        });
+    }
+    float modulatedNorm (juce::RangedAudioParameter* prm, int tgt) const
+    {
+        double acc = 0.0;
+        bool has = false;
+        for (int i = 0; i < rnd::ModParams::kSlots; ++i)
+        {
+            if (slotTarget[i] == nullptr || slotDepth[i] == nullptr || slotOffset[i] == nullptr) continue;
+            if (juce::roundToInt (slotTarget[i]->convertFrom0to1 (slotTarget[i]->getValue())) != tgt) continue;
+            const double depth = slotDepth[i]->convertFrom0to1 (slotDepth[i]->getValue());
+            if (std::abs (depth) < 1.0e-9) continue;
+            float y = 0.0f;
+            proc.lfoScope().copyLatest (&y, 1);
+            acc += slotOffset[i]->convertFrom0to1 (slotOffset[i]->getValue()) * 0.01 + depth * 0.01 * 0.5 * (double) y - 0.5;
+            has = true;
+        }
+        if (! has) return -1.0f;
+        const auto rg = rnd::modRange (tgt);
+        const double base = prm->convertFrom0to1 (prm->getValue());
+        const double n = juce::jlimit (0.0, 1.0, rnd::modToNorm (rg, base) + acc);
+        return prm->convertTo0to1 ((float) rnd::modFromNorm (rg, n));
+    }
+    juce::RangedAudioParameter* slotTarget[rnd::ModParams::kSlots] {};
+    juce::RangedAudioParameter* slotDepth[rnd::ModParams::kSlots] {};
+    juce::RangedAudioParameter* slotOffset[rnd::ModParams::kSlots] {};
 
 private:
     RandSynthProcessor& proc;
@@ -538,7 +597,7 @@ RandSynthEditor::RandSynthEditor (RandSynthProcessor& p)
     content = std::make_unique<Content> (p);
     addAndMakeVisible (*content);
     content->setSize (kBaseW, kBaseH);
-    content->pages->onChange = [this] (int i) { showPage (i); };
+    content->onPageChosen = [this] (int i) { showPage (i); };
     content->look->onChange = [this] (int i) { setPsy (i == 1); };
     // apparence : réglage de session (propriété de l'état, non automatisable)
     setPsy (p.apvts.state.getProperty ("appearance").toString() == "psy");
@@ -560,7 +619,6 @@ RandSynthEditor::~RandSynthEditor()
 void RandSynthEditor::showPage (int page)
 {
     content->setPage (page);
-    content->pages->setIndex (page);
 }
 
 void RandSynthEditor::setPsy (bool psy)

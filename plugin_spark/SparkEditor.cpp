@@ -299,6 +299,7 @@ public:
 
         presets = &add (-1, std::make_unique<PresetBar> (pr.presets, *this), { kMargin, barY, 380, 28 });
         look = &add (-1, std::make_unique<ModeSwitch> (juce::StringArray { "SOBRE", "PSY" }), { kW - kMargin - 150, barY, 150, 28 });
+        addHelpBar (barY, randhelp::spark(), randhelp::sparkGeneral());
     }
 
     void reseed()

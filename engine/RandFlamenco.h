@@ -62,6 +62,89 @@ inline const PaloDef& paloDef (int p) noexcept
     return d[p < 0 ? 0 : (p >= PaloCount ? PaloCount - 1 : p)];
 }
 
+// ------------------------------------------------------------------ motifs de percussion
+// une ligne par instrument sur la grille du cycle : 'X' fort, 'x' faible, '.' rien, '?' coup possible (VARIATION)
+struct PaloPattern { const char* line[InstCount]; };
+
+// motifs : pour chaque palo, une ligne par instrument sur la grille du cycle (chaîne : 'X' fort, 'x' faible,
+// '.' rien, '?' coup possible, tiré selon VARIATION)
+
+inline const PaloPattern& paloPattern (int p) noexcept
+{
+    // 12 temps × 2 croches = 24 pas (seguiriya : 12 pas) ; 4 temps × 2 = 8 ; samba : 4 × 4 = 16
+    static const PaloPattern pats[PaloCount] = {
+        // soleá : claras sur les accents, sordas en contretemps, cajón sur 3 6 8 10 12
+        { { "..?.X.?.?.X.?.X.?.X.?.X.", ".x.x.x.x.x.x.x.x.x.x.x.x", "....X.....X...X...X...X.", "?...?.?.?.?.?.?.?...?..X",
+            "", "", "", "", "X.x.x.X.x.x.X.x.X.x.X.x." } },
+        // bulería (temps 0 = 12)
+        { { "X.?.?.X.?.?.X.?.X.?.X.?.", ".x.x.x.x.x.x.x.x.x.x.x.x", "X.....X.....X...X...X...", "..?.?...?.?.?...?.?..?.?",
+            "", "", "", "", "X.x.x.X.x.x.X.x.X.x.X.x." } },
+        // alegrías
+        { { "..?.X.?.?.X.?.X.?.X.?.X.", ".x.x.x.x.x.x.x.x.x.x.x.x", "....X.....X...X...X...X.", "?...?.?.?.?.?.?.?...?..X",
+            "", "", "", "", "X.x.x.X.x.x.X.x.X.x.X.x." } },
+        // seguiriya (12 croches : 2 + 2 + 3 + 3 + 2)
+        { { "X.X.X..X..X.", ".x.x.xx.xx.x", "X.X.X..X..X.", "..?..?..?..?", "", "", "", "", "XxXxXxxXxxXx" } },
+        // tangos : palmas sur 2 3 4, grave sur 1
+        { { "..X.X.X.", "?x?x?x?x", "X...?...", "..X...X?", "", "", "", "", "XxxxXxXx" } },
+        // rumba
+        { { "X..X..X.", "?x?x?x?x", "X..?X...", "..X...X.", "", "", "", "", "XxXxXxXx" } },
+        // samba (2 mesures de 2/4) : surdo marque le 2e temps de chaque mesure
+        { { "", "", "", "", "x...X...x...X...", "X.X.?X.X.X.?X.X.", "XxxxXxxxXxxxXxxx", "X...x.?.X...x.?.", "X...x...X...x..." } },
+        // partido alto : tamborim du partido alto
+        { { "", "", "", "", "x...X...x...X...", ".X..X.X..X.X..X.", "XxxxXxxxXxxxXxxx", "X.x...x.X.x...x.", "X...x...X...x..." } },
+    };
+    return pats[p < 0 ? 0 : (p >= PaloCount ? PaloCount - 1 : p)];
+}
+
+
+// ------------------------------------------------------------------ motifs personnalisés (un par palo)
+// Écrits par l'interface (fil de messages), lus par le moteur (fil audio) : uniquement des atomiques, aucun verrou.
+// Une case lue pendant une modification est soit l'ancienne, soit la nouvelle valeur : sans conséquence.
+// Cases : 0 '.', 1 'x' (faible), 2 'X' (fort), 3 '?' (selon VARIATION).
+struct FlamencoCustom
+{
+    static constexpr int kSteps = 32;   // 12 temps x 2 croches au plus (24) ; samba 16
+    struct Palo
+    {
+        std::atomic<bool> on { false };
+        std::atomic<uint32_t> accents { 0 };
+        std::atomic<int8_t> cells[InstCount][kSteps];
+        Palo() { for (auto& r : cells) for (auto& c : r) c.store (0, std::memory_order_relaxed); }
+    };
+    Palo palo[PaloCount];
+
+    static int8_t fromChar (char c) noexcept { return c == 'x' ? 1 : c == 'X' ? 2 : c == '?' ? 3 : 0; }
+    static char toChar (int v) noexcept { return v == 1 ? 'x' : v == 2 ? 'X' : v == 3 ? '?' : '.'; }
+    static int steps (int p) noexcept { const auto& d = paloDef (p); return d.beats * d.sub; }
+
+    // copie du motif d'origine (fil de messages)
+    void loadFactory (int p) noexcept
+    {
+        auto& c = palo[p];
+        const auto& pat = paloPattern (p);
+        const int n = steps (p);
+        for (int i = 0; i < InstCount; ++i)
+        {
+            const char* line = pat.line[i];
+            const int len = line != nullptr ? (int) std::strlen (line) : 0;
+            for (int k = 0; k < kSteps; ++k)
+                c.cells[i][k].store (k < n && len > 0 ? fromChar (line[k % len]) : (int8_t) 0, std::memory_order_relaxed);
+        }
+        c.accents.store (paloDef (p).accents, std::memory_order_relaxed);
+    }
+    void clear (int p) noexcept
+    {
+        for (auto& r : palo[p].cells) for (auto& x : r) x.store (0, std::memory_order_relaxed);
+        palo[p].accents.store (0, std::memory_order_relaxed);
+    }
+    bool isEmpty (int p) const noexcept
+    {
+        if (palo[p].accents.load (std::memory_order_relaxed) != 0) return false;
+        for (auto& r : palo[p].cells) for (auto& x : r) if (x.load (std::memory_order_relaxed) != 0) return false;
+        return true;
+    }
+};
+
 struct FlamencoParams
 {
     // compás
@@ -217,6 +300,15 @@ public:
     }
 
     void transportStarted() noexcept { if (P.seedlock) reseed(); }
+
+    // motifs personnalisés (possédés par le processeur ; nullptr = motifs d'origine seulement)
+    void setCustom (const FlamencoCustom* c) noexcept { custom = c; }
+    bool customOn() const noexcept { return custom != nullptr && custom->palo[P.palo].on.load (std::memory_order_relaxed); }
+    // accents en vigueur pour le palo courant : ceux du motif perso s'il est actif, sinon ceux du palo
+    uint32_t accentsNow() const noexcept
+    {
+        return customOn() ? custom->palo[P.palo].accents.load (std::memory_order_relaxed) : paloDef (P.palo).accents;
+    }
 
     // un échantillon (entrée mono de la guitare), sortie stéréo
     void process (double inL, double inR, double& outL, double& outR, const FlamencoContext& ctx) noexcept
@@ -503,11 +595,12 @@ private:
             // rotation qui aligne le mieux l'énergie des attaques sur les accents du palo
             int bestR = 0;
             double best = -1, cur = 0;
+            const uint32_t acc = accentsNow();
             for (int r = 0; r < pd.beats; ++r)
             {
                 double sc = 0;
                 for (int b = 0; b < pd.beats; ++b)
-                    if (pd.accents & (1u << ((b + r) % pd.beats))) sc += slotEnergy[(size_t) b];
+                    if (acc & (1u << ((b + r) % pd.beats))) sc += slotEnergy[(size_t) b];
                 if (r == 0) cur = sc;
                 if (sc > best) { best = sc; bestR = r; }
             }
@@ -542,37 +635,6 @@ private:
     }
 
     // ------------------------------------------------------------ percussion
-    // motifs : pour chaque palo, une ligne par instrument sur la grille du cycle (chaîne : 'X' fort, 'x' faible,
-    // '.' rien, '?' coup possible, tiré selon VARIATION)
-    struct Pattern { const char* line[InstCount]; };
-
-    static const Pattern& pattern (int p) noexcept
-    {
-        // 12 temps × 2 croches = 24 pas (seguiriya : 12 pas) ; 4 temps × 2 = 8 ; samba : 4 × 4 = 16
-        static const Pattern pats[PaloCount] = {
-            // soleá : claras sur les accents, sordas en contretemps, cajón sur 3 6 8 10 12
-            { { "..?.X.?.?.X.?.X.?.X.?.X.", ".x.x.x.x.x.x.x.x.x.x.x.x", "....X.....X...X...X...X.", "?...?.?.?.?.?.?.?...?..X",
-                "", "", "", "", "X.x.x.X.x.x.X.x.X.x.X.x." } },
-            // bulería (temps 0 = 12)
-            { { "X.?.?.X.?.?.X.?.X.?.X.?.", ".x.x.x.x.x.x.x.x.x.x.x.x", "X.....X.....X...X...X...", "..?.?...?.?.?...?.?..?.?",
-                "", "", "", "", "X.x.x.X.x.x.X.x.X.x.X.x." } },
-            // alegrías
-            { { "..?.X.?.?.X.?.X.?.X.?.X.", ".x.x.x.x.x.x.x.x.x.x.x.x", "....X.....X...X...X...X.", "?...?.?.?.?.?.?.?...?..X",
-                "", "", "", "", "X.x.x.X.x.x.X.x.X.x.X.x." } },
-            // seguiriya (12 croches : 2 + 2 + 3 + 3 + 2)
-            { { "X.X.X..X..X.", ".x.x.xx.xx.x", "X.X.X..X..X.", "..?..?..?..?", "", "", "", "", "XxXxXxxXxxXx" } },
-            // tangos : palmas sur 2 3 4, grave sur 1
-            { { "..X.X.X.", "?x?x?x?x", "X...?...", "..X...X?", "", "", "", "", "XxxxXxXx" } },
-            // rumba
-            { { "X..X..X.", "?x?x?x?x", "X..?X...", "..X...X.", "", "", "", "", "XxXxXxXx" } },
-            // samba (2 mesures de 2/4) : surdo marque le 2e temps de chaque mesure
-            { { "", "", "", "", "x...X...x...X...", "X.X.?X.X.X.?X.X.", "XxxxXxxxXxxxXxxx", "X...x.?.X...x.?.", "X...x...X...x..." } },
-            // partido alto : tamborim du partido alto
-            { { "", "", "", "", "x...X...x...X...", ".X..X.X..X.X..X.", "XxxxXxxxXxxxXxxx", "X.x...x.X.x...x.", "X...x...X...x..." } },
-        };
-        return pats[p < 0 ? 0 : (p >= PaloCount ? PaloCount - 1 : p)];
-    }
-
     bool instInSound (int inst, bool samba) const noexcept
     {
         switch (P.sound)
@@ -587,7 +649,8 @@ private:
     void playStep (int step, int64_t now) noexcept
     {
         const auto& pd = paloDef (P.palo);
-        const auto& pat = pattern (P.palo);
+        const auto& pat = paloPattern (P.palo);
+        const bool cust = customOn();
         const int steps = pd.beats * pd.sub;
         const double var = P.variation * 0.01, hum = P.humano * 0.01;
         // remate : sur les deux derniers temps, chance de doubler la grille (cajón, palmas)
@@ -595,9 +658,21 @@ private:
         const bool inRemate = remateOn && step >= steps - 2 * pd.sub;
         for (int inst = 0; inst < InstCount; ++inst)
         {
-            const char* line = pat.line[inst];
-            if (line == nullptr || line[0] == 0 || ! instInSound (inst, pd.samba)) continue;
-            const char c = line[step % (int) std::strlen (line)];
+            if (! instInSound (inst, pd.samba)) continue;
+            char c;
+            if (cust)
+            {
+                // motif perso : le clic suit les temps (et les accents perso), les autres lignes sont lues telles quelles
+                c = inst == Clic ? (step % pd.sub == 0 ? 'X' : '.')
+                                 : FlamencoCustom::toChar (custom->palo[P.palo].cells[inst][step % FlamencoCustom::kSteps].load (std::memory_order_relaxed));
+                if (c == '.') continue;
+            }
+            else
+            {
+                const char* line = pat.line[inst];
+                if (line == nullptr || line[0] == 0) continue;
+                c = line[step % (int) std::strlen (line)];
+            }
             double vel = 0;
             if (c == 'X') vel = 1.0;
             else if (c == 'x') vel = 0.55;
@@ -611,7 +686,7 @@ private:
                 // métronome : clic aigu sur les accents du palo, sur les temps seulement
                 if (step % pd.sub != 0) continue;
                 const int beat = step / pd.sub;
-                vel = (pd.accents & (1u << beat)) ? 1.0 : 0.45;
+                vel = (accentsNow() & (1u << beat)) ? 1.0 : 0.45;
             }
             vel *= 1.0 - 0.25 * hum * lcg (rP);
             const int copies = (inst == PalmaClara || inst == PalmaSorda) ? juce_clampi ((int) std::lround (P.palmeros), 1, 3) : 1;
@@ -1003,6 +1078,7 @@ private:
     // ------------------------------------------------------------ état
     double sr = 48000.0;
     FlamencoParams P;
+    const FlamencoCustom* custom = nullptr;
     std::vector<float> buf;
     int bufLen = 1, wpos = 0;
     int64_t clock = 0;

@@ -46,7 +46,23 @@ public:
 
     static rnd::FlamencoParams readParams (juce::AudioProcessorValueTreeState&);
 
+    // ---- motifs perso (édités depuis l'onglet MOTIFS, fil de messages ; lus sans verrou par le moteur)
+    // cases : 0 '.', 1 'x', 2 'X', 3 '?'
+    bool customOn (int palo) const noexcept { return custom.palo[clampPalo (palo)].on.load(); }
+    void setCustomOn (int palo, bool on);              // passage en PERSO : copie du motif d'origine si vide
+    int cell (int palo, int inst, int step) const;     // motif en vigueur (perso, sinon d'origine)
+    void setCell (int palo, int inst, int step, int v); // passe en PERSO si besoin
+    uint32_t accents (int palo) const;                  // accents en vigueur
+    void setAccent (int palo, int beat, bool on);
+    void copyFactory (int palo);
+    void clearPattern (int palo);
+    std::unique_ptr<juce::XmlElement> patternsXml() const;
+    void patternsFromXml (const juce::XmlElement* e);
+
 private:
+    static int clampPalo (int p) noexcept { return juce::jlimit (0, rnd::PaloCount - 1, p); }
+    void edited();
+    rnd::FlamencoCustom custom;   // avant engine (le moteur garde un pointeur)
     rnd::RandFlamenco engine;
     double sr = 0.0;
     bool lastPlaying = false, lastReset = false;

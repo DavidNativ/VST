@@ -5,6 +5,9 @@
 // Pour créer un preset d'usine : l'enregistrer depuis le plugin, copier le fichier dans presets/<plugin>/, recompiler.
 #pragma once
 
+#include <atomic>
+#include <functional>
+
 #include <juce_audio_processors/juce_audio_processors.h>
 
 namespace rpreset
@@ -153,6 +156,7 @@ public:
                 c->setAttribute ("id", rp->paramID);
                 c->setAttribute ("value", (double) rp->convertFrom0to1 (rp->getValue()));
             }
+        if (saveExtra) saveExtra (x);   // données hors paramètres (ex. motifs perso de RandFlamenco)
         if (! x.writeTo (fileFor (name)))
             return juce::Result::fail ("Écriture impossible : " + fileFor (name).getFullPathName());
         setCurrent (name, true);
@@ -198,8 +202,15 @@ public:
     }
 
     // ---- « modifié » : comparaison avec les valeurs au dernier chargement / enregistrement
+    // données hors paramètres enregistrées avec les presets (facultatif) : écriture dans l'élément du preset,
+    // relecture au chargement (élément sans ces données = valeurs d'origine)
+    std::function<void (juce::XmlElement&)> saveExtra;
+    std::function<void (const juce::XmlElement&)> loadExtra;
+    std::atomic<bool> extraDirty { false };   // une donnée hors paramètres a changé depuis le dernier chargement
+
     void markClean()
     {
+        extraDirty.store (false);
         const juce::SpinLock::ScopedLockType sl (lock);
         snapshot.clear();
         for (auto* p : proc.getParameters())
@@ -207,6 +218,7 @@ public:
     }
     bool isDirty() const
     {
+        if (extraDirty.load()) return true;
         const juce::SpinLock::ScopedLockType sl (lock);
         const auto& ps = proc.getParameters();
         if (snapshot.size() != (size_t) ps.size())
@@ -237,6 +249,7 @@ private:
             rp->setValueNotifyingHost (norm);
             rp->endChangeGesture();
         }
+        if (loadExtra) loadExtra (x);
     }
     void setCurrent (const juce::String& name, bool user)
     {

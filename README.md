@@ -18,6 +18,19 @@ Compiler la gamme Rand : `cmake -B build -DCMAKE_BUILD_TYPE=Release && cmake --b
 (JUCE est téléchargé automatiquement, ou `-DJUCE_DIR=<chemin>`). Makam Shifter se compile de la même façon depuis
 `MakamShifter/`.
 
+## Nouveautés v0.11 (interface)
+
+- **Onglets** des pages en haut à gauche, dans l'en-tête (RandSynth, RandSynth FX, RandFlamenco).
+- **Aide contextuelle** dans toute la gamme : la barre du bas décrit le réglage survolé (rôle, plage, défaut, valeur) ;
+  le bouton **?** ouvre l'aide générale du plugin.
+- **RandSynth / FX** : les potards et faders visés par le LFO bougent en direct ; un triangle marque la valeur réglée.
+- **RandGuitar** : une LED sous chaque famille de distorsion s'allume quand elle est tirée ; écran **TAMPON** du
+  granulaire (8 s de guitare, zone de recul, une tête de lecture par couche, GEL).
+- **RandFlamenco** : onglet **MOTIFS**, motifs rythmiques personnalisables par palo (accents et grille de chaque
+  instrument), enregistrés avec la session et les presets.
+- `tools/collecter_binaires.bat` / `.ps1` : copie les `.vst3` et `.exe` compilés par Visual Studio dans un dossier
+  au choix (`compiled_latest` par défaut), avec installation facultative dans le dossier VST3 de Windows.
+
 ## Les plugins en images
 
 Chaque plugin existe en deux apparences, **sobre** et **psy** (réglage de session). Cliquer sur une image pour l'agrandir.
@@ -30,6 +43,13 @@ Chaque plugin existe en deux apparences, **sobre** et **psy** (réglage de sessi
 <tr><th>RandSpark</th><td><a href="docs/interface/randspark_sobre@2x.png"><img src="docs/interface/randspark_sobre@2x.png" alt="RandSpark sobre" width="400"></a></td><td><a href="docs/interface/randspark_psy@2x.png"><img src="docs/interface/randspark_psy@2x.png" alt="RandSpark psy" width="400"></a></td></tr>
 <tr><th>RandFlamenco</th><td><a href="docs/interface/randflamenco_sobre@2x.png"><img src="docs/interface/randflamenco_sobre@2x.png" alt="RandFlamenco sobre" width="400"></a></td><td><a href="docs/interface/randflamenco_psy@2x.png"><img src="docs/interface/randflamenco_psy@2x.png" alt="RandFlamenco psy" width="400"></a></td></tr>
 <tr><th>RandTaraf</th><td><a href="docs/interface/randtaraf_sobre@2x.png"><img src="docs/interface/randtaraf_sobre@2x.png" alt="RandTaraf sobre" width="400"></a></td><td><a href="docs/interface/randtaraf_psy@2x.png"><img src="docs/interface/randtaraf_psy@2x.png" alt="RandTaraf psy" width="400"></a></td></tr>
+</table>
+
+RandFlamenco · onglet MOTIFS :
+
+<table>
+<tr><th></th><th>Sobre</th><th>Psy</th></tr>
+<tr><th>RandFlamenco · Motifs</th><td><a href="docs/interface/randflamenco_sobre_motifs@2x.png"><img src="docs/interface/randflamenco_sobre_motifs@2x.png" alt="RandFlamenco motifs sobre" width="400"></a></td><td><a href="docs/interface/randflamenco_psy_motifs@2x.png"><img src="docs/interface/randflamenco_psy_motifs@2x.png" alt="RandFlamenco motifs psy" width="400"></a></td></tr>
 </table>
 
 Pages supplémentaires de RandSynth et RandSynth FX :
@@ -88,6 +108,10 @@ phase, les éclairs de la percussion, les points des attaques de la guitare, au 
 suivi (anneau de confiance), les jaleos et les réponses de la segunda. Écran **ABANICO** : l'éventail s'ouvre selon
 le nombre de copies, une baleine s'allume par copie.
 
+**Motifs perso** (onglet MOTIFS) : pour chaque palo, une grille éditable (ligne ACCENTS + une ligne par instrument ;
+cases `.` `x` `X` `?`). Les accents perso pilotent le métronome, l'horloge et le suivi SEGUIR. Stockés hors paramètres
+(élément `PATTERNS` de l'état et des presets enregistrés), lus sans verrou par le moteur (`rnd::FlamencoCustom`).
+
 **Presets** (13) : Métronome (soleá, bulería, seguiriya, palmas por tangos), Compás vivo (Soleá por medio, Bulería de
 fiesta, Alegrías de Cádiz, Tangos), Samba (Samba de roda, Partido alto), Abanico (Abanico abierto, Rasgueado infinito),
 Segunda (Segunda guitarra). `flamenco_demo <dossier>` rend chaque preset en WAV avec une guitare flamenca de synthèse.
@@ -98,6 +122,7 @@ Segunda (Segunda guitarra). `flamenco_demo <dossier>` rend chaque preset en WAV 
 | UNO | le compteur repart du premier temps |
 | SEGUIR, guitare de synthèse démarrant en milieu de cycle | bulería 215 → 215,0 bpm ; soleá 130 → 130,0 ; tangos 112 → 112,0 ; premier temps exact sur la seconde moitié, compás trouvé en 2 à 3 cycles |
 | Abanico | 6 copies (50 %) sur un rasgueado, rien sur une note seule |
+| Motifs perso | copie du motif d'origine ; métronome sur les accents perso ; une seule case de cajón = un coup par compás ; retour au motif d'origine |
 | Segunda | sol joué → mi répondu un compás plus tard (tierce de l'andalou), mesuré 63,95 (MIDI 64 attendu) |
 | Déterminisme, bornes | sortie identique au bit près ; crête ≤ 0 dBFS |
 | CPU (suivi, percussion, abanico, segunda) | 13 à 14 % d'un cœur sur cette machine (surtout le suivi de hauteur de la segunda) |
@@ -188,7 +213,7 @@ Standalone : `RandSynth --snapshot <dossier>` écrit sans fenêtre un PNG @2x pa
 
 **Châssis** (code commun `Shared/RandUI/`) : repère 1000 × 700, redimensionnable de 75 à 150 % à proportions fixes ;
 en-tête « affiche » (nom, sous-titre, glyphe de l'attracteur, pastille GRAINE / FIXE / SYNC / RESET) ; panneaux
-translucides sur le fond génératif ; une barre en bas pour les pages, les presets et l'apparence **SOBRE / PSY**.
+translucides sur le fond génératif ; les pages en onglets dans l'en-tête (v0.11) ; une barre en bas pour les presets, l'aide contextuelle et l'apparence **SOBRE / PSY**.
 L'apparence est un réglage de session (propriété `appearance` de l'état), pas un paramètre : aucune automation, et
 les sessions existantes s'ouvrent en sobre.
 

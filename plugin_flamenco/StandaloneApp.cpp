@@ -7,6 +7,6 @@
 juce::JUCEApplicationBase* juce_CreateApplication();
 juce::JUCEApplicationBase* juce_CreateApplication()
 {
-    return new randui::StandaloneApp<RandFlamencoEditor> ({ "seed" }, { "" });
+    return new randui::StandaloneApp<RandFlamencoEditor> ({ "seed" }, { "", "motifs" });
 }
 #endif

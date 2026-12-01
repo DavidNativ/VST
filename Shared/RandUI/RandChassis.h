@@ -4,7 +4,9 @@
 #pragma once
 
 #include "RandControls.h"
+#include "RandHelp.h"
 #include <atomic>
+#include <map>
 #include <memory>
 
 namespace randui
@@ -120,6 +122,46 @@ public:
         reset.setTooltip (juce::String::fromUTF8 ("Nouvelle graine : relance le moteur et redessine le fond"));
     }
     std::function<void()> onReset;
+
+    // Onglets des pages (en haut à gauche, à la place du sous-titre) ; vide = une seule page
+    std::function<void (int)> onTab;
+    void setTabs (juce::StringArray names) { tabs = std::move (names); repaint(); }
+    void setTabIndex (int i) { tabIndex = i; repaint(); }
+    int getTabIndex() const noexcept { return tabIndex; }
+    juce::Rectangle<float> tabRect (int i) const
+    {
+        const auto f = font (Face::barlow600, 12.5f, 0.16f);
+        float x = 18.0f;
+        for (int k = 0; k < i; ++k) x += textWidth (f, tabs[k]) + 22.0f;
+        return { x - 4.0f, 37.0f, textWidth (f, tabs[i]) + 8.0f, 18.0f };
+    }
+    void mouseMove (const juce::MouseEvent& e) override
+    {
+        int over = -1;
+        for (int i = 0; i < tabs.size(); ++i)
+            if (tabRect (i).contains (e.position)) over = i;
+        if (over != hoverTab) { hoverTab = over; repaint (0, 30, 420, 30); }
+        setMouseCursor (over >= 0 ? juce::MouseCursor::PointingHandCursor : juce::MouseCursor::NormalCursor);
+    }
+    void mouseExit (const juce::MouseEvent&) override { if (hoverTab >= 0) { hoverTab = -1; repaint (0, 30, 420, 30); } }
+    void mouseUp (const juce::MouseEvent& e) override
+    {
+        for (int i = 0; i < tabs.size(); ++i)
+            if (tabRect (i).contains (e.position) && i != tabIndex)
+            {
+                tabIndex = i;
+                repaint();
+                if (onTab) onTab (i);
+            }
+    }
+    // texte d'aide de l'onglet survolé (aide contextuelle)
+    juce::String tabUnder (juce::Point<float> p) const
+    {
+        for (int i = 0; i < tabs.size(); ++i)
+            if (tabRect (i).contains (p)) return tabs[i];
+        return {};
+    }
+
     void themeChanged (const Theme& t) override
     {
         theme = t;
@@ -165,9 +207,26 @@ public:
         g.setColour (col::posterInk);
         g.setFont (ft);
         g.drawText (theme.name, juce::Rectangle<float> (x0, 9.0f, blockW, 28.0f), juce::Justification::bottomLeft, false);
-        g.setColour (col::posterInk2);
-        g.setFont (fs);
-        g.drawText (theme.subtitle, juce::Rectangle<float> (x0, 39.0f, blockW, 13.0f), juce::Justification::centredLeft, false);
+        if (tabs.isEmpty())
+        {
+            g.setColour (col::posterInk2);
+            g.setFont (fs);
+            g.drawText (theme.subtitle, juce::Rectangle<float> (x0, 39.0f, blockW, 13.0f), juce::Justification::centredLeft, false);
+        }
+        else
+        {
+            // onglets : page active à l'encre, soulignée d'un trait épais posé sur le filet ; les autres en gris
+            g.setFont (font (Face::barlow600, 12.5f, 0.16f));
+            for (int i = 0; i < tabs.size(); ++i)
+            {
+                const auto tr = tabRect (i);
+                const bool on = i == tabIndex;
+                g.setColour (on ? col::posterInk : (i == hoverTab ? col::posterInk2 : col::posterInk2.withAlpha (0.55f)));
+                g.drawText (tabs[i], tr.withTrimmedLeft (4.0f).withHeight (14.0f).translated (0, 1.0f), juce::Justification::centredLeft, false);
+                if (on)
+                    g.fillRect (tr.getX() + 4.0f, 53.0f, tr.getWidth() - 8.0f, 3.5f);
+            }
+        }
         g.setColour (col::posterInk);
         g.fillRect (x0, 55.0f, blockW, 1.5f);
         if (glyph != nullptr)
@@ -194,6 +253,108 @@ private:
     Theme theme;
     std::unique_ptr<juce::Drawable> glyph;
     int shown = -1;
+    juce::StringArray tabs;
+    int tabIndex = 0, hoverTab = -1;
+};
+
+// ---------------------------------------------------------------- aide contextuelle
+// Barre du bas : décrit le réglage survolé (nom, rôle, plage, défaut). Bouton « ? » : aide générale du plugin.
+class HelpBar final : public juce::Component, public Themed
+{
+public:
+    HelpBar() { setInterceptsMouseClicks (true, false); }
+    std::function<void()> onQuestion;
+    void themeChanged (const Theme& t) override { theme = t; repaint(); }
+    void show (const juce::String& titleIn, const juce::String& textIn)
+    {
+        if (titleIn == title && textIn == text) return;
+        title = titleIn;
+        text = textIn;
+        repaint();
+    }
+    void setIdleText (const juce::String& t) { idle = t; repaint(); }
+    void setHelpOpen (bool b) { helpOpen = b; repaint(); }
+    juce::Rectangle<float> qRect() const { return { 0.0f, 0.0f, 28.0f, (float) getHeight() }; }
+    void paint (juce::Graphics& g) override
+    {
+        const auto r = getLocalBounds().toFloat().reduced (0.5f);
+        g.setColour (col::screen.withAlpha (0.82f));
+        g.fillRoundedRectangle (r, 6.0f);
+        g.setColour (col::segEdge);
+        g.drawRoundedRectangle (r, 6.0f, 1.0f);
+        // bouton « ? »
+        const auto q = qRect().reduced (3.0f);
+        g.setColour (helpOpen ? col::segOn.brighter (0.1f) : col::segOn);
+        g.fillRoundedRectangle (q, 4.5f);
+        g.setColour (helpOpen ? theme.accent : col::text2);
+        g.setFont (font (Face::barlow800, 15.0f, 0.0f));
+        g.drawText ("?", q, juce::Justification::centred, false);
+        auto tr = r.withTrimmedLeft (36.0f).withTrimmedRight (8.0f);
+        if (title.isEmpty())
+        {
+            g.setColour (col::text3);
+            g.setFont (font (Face::barlow600, 11.5f, 0.06f));
+            g.drawFittedText (idle, tr.toNearestInt(), juce::Justification::centredLeft, 2, 1.0f);
+            return;
+        }
+        const auto ft = font (Face::barlow600, 11.5f, 0.14f);
+        g.setFont (ft);
+        g.setColour (theme.accent);
+        const float tw = juce::jmin (150.0f, textWidth (ft, title) + 2.0f);
+        g.drawFittedText (title, tr.removeFromLeft (tw).toNearestInt(), juce::Justification::centredLeft, 1, 0.8f);
+        tr.removeFromLeft (8.0f);
+        g.setColour (col::text2);
+        g.setFont (font (Face::barlow600, 11.5f, 0.03f));
+        g.drawFittedText (text, tr.toNearestInt(), juce::Justification::centredLeft, 2, 0.9f);
+    }
+    void mouseUp (const juce::MouseEvent& e) override
+    {
+        if (qRect().contains (e.position) && onQuestion) onQuestion();
+    }
+
+private:
+    Theme theme;
+    juce::String title, text, idle;
+    bool helpOpen = false;
+};
+
+// Panneau d'aide générale (bouton « ? ») : texte du plugin sur un écran, fermé par un clic
+class HelpOverlay final : public juce::Component, public Themed
+{
+public:
+    std::function<void()> onClose;
+    void setText (juce::String t) { text = std::move (t); repaint(); }
+    void themeChanged (const Theme& t) override { theme = t; repaint(); }
+    void paint (juce::Graphics& g) override
+    {
+        g.fillAll (juce::Colours::black.withAlpha (0.55f));
+        const auto box = getLocalBounds().toFloat().reduced (90.0f, 70.0f);
+        drawPanelBody (g, box);
+        g.setColour (col::screen.withAlpha (0.6f));
+        g.fillRoundedRectangle (box.reduced (1.0f), 10.0f);
+        drawSectionTitle (g, { box.getX() + 22.0f, box.getY() + 16.0f, box.getWidth() - 44.0f, 18.0f },
+                          juce::String::fromUTF8 ("AIDE — ") + theme.name.toUpperCase(), box.getRight() - 22.0f);
+        juce::AttributedString as;
+        as.setJustification (juce::Justification::topLeft);
+        as.setLineSpacing (3.0f);
+        // syntaxe minimale : une ligne qui commence par « # » est un intertitre (accent)
+        for (auto line : juce::StringArray::fromLines (text))
+        {
+            if (line.startsWith ("#"))
+                as.append (line.substring (1).trim() + "\n", font (Face::barlow600, 13.0f, 0.18f), theme.accent);
+            else
+                as.append (line + "\n", font (Face::barlow600, 14.0f, 0.02f), col::text);
+        }
+        as.draw (g, box.reduced (24.0f).withTrimmedTop (34.0f));
+        g.setColour (col::text3);
+        g.setFont (font (Face::barlow600, 11.0f, 0.18f));
+        g.drawText (juce::String::fromUTF8 ("CLIQUER POUR FERMER"), box.reduced (22.0f, 14.0f), juce::Justification::bottomRight, false);
+    }
+    void mouseUp (const juce::MouseEvent&) override { if (onClose) onClose(); }
+
+private:
+    Theme theme;
+    juce::String text;
 };
 
 // ---------------------------------------------------------------- sélecteur d'interface (pages, apparence)
@@ -293,7 +454,93 @@ private:
 class Chassis : public juce::Component
 {
 public:
-    explicit Chassis (Plugin p) : plugin (p), theme (makeTheme (p, false)) { setOpaque (true); }
+    explicit Chassis (Plugin p) : plugin (p), theme (makeTheme (p, false))
+    {
+        setOpaque (true);
+        addMouseListener (this, true);   // aide contextuelle : suit la souris sur tous les contrôles
+    }
+
+    // ---- aide contextuelle
+    // helpTexts : identifiant de paramètre -> rôle ; generalHelp : texte du bouton « ? » (« # » = intertitre)
+    void addHelpBar (int barY, std::map<juce::String, juce::String> helpTexts, juce::String generalHelp)
+    {
+        help = std::move (helpTexts);
+        helpBar = &add (-1, std::make_unique<HelpBar>(), { kMargin + 380 + 12, barY, kW - 2 * kMargin - 380 - 150 - 24, 28 });
+        helpBar->setIdleText (juce::String::fromUTF8 ("Survole un réglage pour voir son rôle, sa plage et sa valeur par défaut. "
+                                                      "? : aide générale du plugin."));
+        // hors de la liste des pages : setPage ne doit pas le rendre visible
+        overlayOwned = std::make_unique<HelpOverlay>();
+        overlay = overlayOwned.get();
+        overlay->setBounds (0, 0, kW, kH);
+        overlay->setText (generalHelp);
+        addChildComponent (*overlay);
+        overlay->onClose = [this] { showGeneralHelp (false); };
+        helpBar->onQuestion = [this] { showGeneralHelp (! overlay->isVisible()); };
+    }
+    void showGeneralHelp (bool b)
+    {
+        if (overlay == nullptr) return;
+        overlay->setVisible (b);
+        if (b) overlay->toFront (false);
+        helpBar->setHelpOpen (b);
+    }
+    // aide d'un réglage : rôle (texte d'aide, sinon info-bulle), plage, défaut
+    juce::String describe (juce::RangedAudioParameter* p, const juce::String& tooltip) const
+    {
+        juce::String role;
+        if (auto* w = dynamic_cast<juce::AudioProcessorParameterWithID*> (p))
+        {
+            auto it = help.find (w->paramID);
+            if (it != help.end()) role = it->second;
+        }
+        if (role.isEmpty())
+        {
+            auto it = help.find (p->getName (64));
+            if (it != help.end()) role = it->second;
+        }
+        if (role.isEmpty() && tooltip.isNotEmpty() && tooltip != p->getName (64)) role = tooltip;
+        juce::String range;
+        if (auto* c = dynamic_cast<juce::AudioParameterChoice*> (p))
+            range = c->choices.joinIntoString (" / ");
+        else if (dynamic_cast<juce::AudioParameterBool*> (p) != nullptr)
+            range = "Off / On";
+        else
+            range = frenchValue (p->getText (0.0f, 64)) + juce::String::fromUTF8 (" → ") + frenchValue (p->getText (1.0f, 64));
+        juce::String t = role;
+        if (t.isNotEmpty() && ! t.endsWithChar ('.')) t << ".";
+        t << (t.isEmpty() ? "" : "  ") << "Plage " << range << juce::String::fromUTF8 (" · défaut ")
+          << frenchValue (p->getText (p->getDefaultValue(), 64)) << juce::String::fromUTF8 (" · actuel ")
+          << frenchValue (p->getCurrentValueAsText()) << ".";
+        return t;
+    }
+    void mouseMove (const juce::MouseEvent& e) override { updateHelp (e); }
+    void mouseEnter (const juce::MouseEvent& e) override { updateHelp (e); }
+    void mouseDrag (const juce::MouseEvent& e) override { updateHelp (e); }
+    void mouseExit (const juce::MouseEvent& e) override
+    {
+        if (helpBar != nullptr && ! getLocalBounds().contains (e.getEventRelativeTo (this).getPosition())) helpBar->show ({}, {});
+    }
+
+    // ---- onglets des pages (dans l'en-tête)
+    void setupTabs (Header& h, juce::StringArray names)
+    {
+        tabHeader = &h;
+        h.setTabs (names);
+        h.onTab = [this] (int i) { setPage (i); if (onPageChosen) onPageChosen (i); };
+    }
+    std::function<void (int)> onPageChosen;
+
+    // ---- modulation et LED : contrôles redessinés au tick (30 Hz)
+    void tickLive()
+    {
+        for (auto& o : owned)
+            if (o.comp->isVisible())
+            {
+                if (auto* pc = dynamic_cast<ParamControl*> (o.comp.get()))
+                    if (pc->hasModulationSource()) pc->tickModulation();
+                if (auto* f = dynamic_cast<Fader*> (o.comp.get())) f->tickLed();
+            }
+    }
 
     struct PanelDef { int page; juce::Rectangle<int> r; juce::String title; int reserveRight; };
     // page -1 = toutes les pages ; reserveRight : place laissée à droite du filet (contrôles d'en-tête)
@@ -308,6 +555,9 @@ public:
     void addVRule (int pg, juce::Rectangle<int> r) { vrules.push_back ({ pg, r }); }
 
     // composant affiché sur une page (-1 = toutes), position dans le repère 1000 × 700
+    template <typename F>
+    void forEachOwned (F f) { for (auto& o : owned) f (*o.comp); }
+
     template <typename T>
     T& add (int pg, std::unique_ptr<T> c, juce::Rectangle<int> r)
     {
@@ -340,6 +590,7 @@ public:
     void setPage (int p)
     {
         page = p;
+        if (tabHeader != nullptr) tabHeader->setTabIndex (p);
         compositeDirty = true;
         updateVisibility();
         pageChanged();
@@ -357,6 +608,7 @@ public:
     {
         if (engineSeed() != lastSeed) requestBackground();
         tickScreens();
+        tickLive();
     }
     virtual void tickScreens() {}
 
@@ -376,6 +628,7 @@ public:
         lastSeed = engineSeed();
         renderer.renderNow (makeRequest());
         compositeDirty = true;
+        tickLive();   // modulation et LED à jour dans les captures
     }
 
     // applique le thème à tous les composants « Themed » (récursif)
@@ -389,6 +642,42 @@ public:
     }
 
 protected:
+    void updateHelp (const juce::MouseEvent& e)
+    {
+        if (helpBar == nullptr) return;
+        if (overlay != nullptr && overlay->isVisible()) return;
+        for (auto* c = e.eventComponent; c != nullptr && c != this; c = c->getParentComponent())
+        {
+            if (auto* h = dynamic_cast<Header*> (c))
+            {
+                const auto tab = h->tabUnder (e.getEventRelativeTo (h).position);
+                if (tab.isNotEmpty()) { helpBar->show (tab, juce::String::fromUTF8 ("Onglet : affiche la page ") + tab + "."); return; }
+                continue;
+            }
+            juce::RangedAudioParameter* p = nullptr;
+            if (auto* pc = dynamic_cast<ParamControl*> (c)) p = pc->getParam();
+            else if (auto* ch = dynamic_cast<Choice*> (c)) p = ch->getParam();
+            juce::String tip;
+            if (auto* st = dynamic_cast<juce::SettableTooltipClient*> (c)) tip = st->getTooltip();
+            if (p != nullptr)
+            {
+                helpBar->show (p->getName (64).toUpperCase(), describe (p, tip));
+                return;
+            }
+            if (c->getProperties().contains ("help"))
+            {
+                helpBar->show (c->getProperties()["helpTitle"].toString(), c->getProperties()["help"].toString());
+                return;
+            }
+            if (tip.isNotEmpty())
+            {
+                helpBar->show (juce::String(), tip);
+                return;
+            }
+        }
+        helpBar->show ({}, {});
+    }
+
     void requestBackground()
     {
         lastSeed = engineSeed();
@@ -437,6 +726,11 @@ private:
     }
 
     struct Owned { int page; std::unique_ptr<juce::Component> comp; };
+    std::map<juce::String, juce::String> help;
+    HelpBar* helpBar = nullptr;
+    HelpOverlay* overlay = nullptr;
+    std::unique_ptr<HelpOverlay> overlayOwned;
+    Header* tabHeader = nullptr;
     std::vector<Owned> owned;
     std::vector<PanelDef> panels;
     std::vector<SubTitle> subs;

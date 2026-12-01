@@ -3,6 +3,7 @@
 // dans la gamme), déterminisme, bornes, coût de calcul.
 #include "../engine/RandFlamenco.h"
 #include <chrono>
+#include <memory>
 #include <cstdio>
 #include <vector>
 
@@ -113,6 +114,55 @@ int main()
         }
         check (clicks == 25 && wrongTime == 0, "métronome : un clic par temps, à l'échantillon près", clicks);
         check (accOk == 25, "métronome : accents de la soleá sur 3, 6, 8, 10, 12", accOk);
+    }
+    // 1 bis. motif perso : accents personnalisés pour le métronome, et une seule ligne de cajón sur le premier temps
+    {
+        auto custom = std::make_unique<FlamencoCustom>();
+        custom->loadFactory (Solea);
+        check (! custom->isEmpty (Solea) && custom->palo[Solea].accents.load() == kAcc12, "motif perso : copie du motif d'origine (accents compris)");
+        // métronome : accents perso sur 1 et 7 seulement
+        custom->palo[Solea].accents.store ((1u << 0) | (1u << 6));
+        custom->palo[Solea].on.store (true);
+        RandFlamenco e; e.prepare (sr); e.setCustom (custom.get());
+        FlamencoParams p; p.follow = 2; p.bpm = 120; p.palo = Solea; p.sound = 3; p.dryDb = -120; p.jaleo = 0; p.abOn = false; p.sgOn = false; p.humano = 0;
+        e.setParams (p);
+        std::vector<double> perc;
+        for (long n = 0; n < (long) (6.2 * sr); ++n) { double l, r; e.process (0, 0, l, r, {}); perc.push_back (e.percSum()); }
+        int accOk = 0;
+        for (int b = 0; b < 12; ++b)
+        {
+            const long s0 = (long) std::llround (b * 0.5 * sr);
+            double pk = 0;
+            for (long k = s0; k < s0 + (long) (0.02 * sr); ++k) pk = std::max (pk, std::fabs (perc[(size_t) k]));
+            const bool acc = b == 0 || b == 6;
+            if ((acc && pk > 0.6) || (! acc && pk < 0.6 && pk > 0.05)) ++accOk;
+        }
+        check (accOk == 12, "motif perso : le métronome suit les accents perso (1 et 7)", accOk);
+
+        // conjunto : on efface tout, puis un seul coup de cajón grave au premier pas -> un coup par cycle
+        custom->clear (Solea);
+        custom->palo[Solea].cells[CajonGrave][0].store (2);
+        RandFlamenco e2; e2.prepare (sr); e2.setCustom (custom.get());
+        p.sound = 0; p.variation = 0; p.remate = 0;
+        e2.setParams (p);
+        std::vector<double> pc;
+        for (long n = 0; n < (long) (12.2 * sr); ++n) { double l, r; e2.process (0, 0, l, r, {}); pc.push_back (e2.percSum()); }
+        int hits = 0, stray = 0;
+        for (int b = 0; b < 24; ++b)
+        {
+            const long s0 = (long) std::llround (b * 0.5 * sr);
+            double pk = 0;
+            for (long k = s0; k < s0 + (long) (0.03 * sr); ++k) pk = std::max (pk, std::fabs (pc[(size_t) k]));
+            if (b % 12 == 0) hits += pk > 0.05 ? 1 : 0; else stray += pk > 0.02 ? 1 : 0;
+        }
+        check (hits == 2 && stray == 0, "motif perso : une seule case de cajón = un coup par compás", hits * 100 + stray);
+        // motif perso éteint : retour au motif d'origine (des coups partout)
+        custom->palo[Solea].on.store (false);
+        RandFlamenco e3; e3.prepare (sr); e3.setCustom (custom.get());
+        e3.setParams (p);
+        int busy = 0;
+        for (long n = 0; n < (long) (6.0 * sr); ++n) { double l, r; e3.process (0, 0, l, r, {}); if (std::fabs (e3.percSum()) > 0.02) ++busy; }
+        check (busy > (long) (0.5 * sr), "motif perso éteint : retour au motif d'origine", busy);
     }
     // 2. UNO : le temps en cours devient le premier
     {
