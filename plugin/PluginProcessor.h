@@ -91,6 +91,9 @@ public:
     bool trackActive() const noexcept { return trkActiveShown.load (std::memory_order_relaxed); }
     float trackPitch() const noexcept { return trkPitchShown.load (std::memory_order_relaxed); }
     float trackConfidence() const noexcept { return trkConfShown.load (std::memory_order_relaxed); }
+    // formes tirées depuis la dernière lecture (bit i = forme i : sinus, tri, rampe ↗, rampe ↘, carré, silence)
+    uint32_t takeShapeHits() noexcept { return shapeHits.exchange (0, std::memory_order_relaxed); }
+    uint32_t takeLfoShapeHits() noexcept { return lfoShapeHits.exchange (0, std::memory_order_relaxed); }
 
 private:
     static BusesProperties makeBuses();
@@ -116,7 +119,7 @@ private:
     Raw durlo, durhi, durdist, intper, spread, harm, amplo, amphi, pull, startmode, smoo, atk, rel,
         wsin, wtri, wsaw, wramp, wsqr, wsil, vol, seed, seedlock, clean, oversample, drone, width, dpitch, detune, dvoices, hpf;
     Raw lDurlo, lDurhi, lDurdist, lSync, lGrid, lFrqmode, lFrqlo, lFrqhi, lCyclo, lCychi, lAmplo, lAmphi, lStartmode,
-        lPull, lSmoo, lWsin, lWtri, lWsaw, lWramp, lWsqr, lWsil, lSeed, lSeedlock, lReset, lMode;
+        lPull, lSmoo, lWsin, lWtri, lWsaw, lWramp, lWsqr, lWsil, lSeed, lSeedlock, lReset, lMode, lOn;
     Raw mTarget[3], mDepth[3], mOffset[3];
     Raw vOn, vBands, vFmin, vFmax, vWidth, vAttack, vRelease, vFormant, vFlatten, vSib, vMix, vGain, vDry, vAuto;
     Raw vSrc, vVowel, vVRate, vVDepth, vVShape, vNRate, vNDens;
@@ -124,6 +127,9 @@ private:
     Raw tOn, tSens, tConf, tLegato, tGlide, tQuant, tOct, tTransp;
     rnd::TrackDriver tracker;
     bool trkWasOn = false;
+    int trkOctBase = 0;   // potard Octave du suivi (avant la modulation du LFO)
+    std::atomic<uint32_t> shapeHits { 0 }, lfoShapeHits { 0 };
+    uint32_t lfoShapeAcc = 0;
     std::atomic<bool> trkEnabled { false }, trkActiveShown { false };
     std::atomic<float> trkPitchShown { 0.0f }, trkConfShown { 0.0f };
     juce::AudioBuffer<float> modBuf, dryBuf;   // copies de l'entrée (modulateur mono, guitare stéréo)

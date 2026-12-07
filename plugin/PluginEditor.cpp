@@ -98,7 +98,7 @@ private:
 class LfoScreen final : public Screen
 {
 public:
-    explicit LfoScreen (const RandSynthProcessor& p) : proc (p) {}
+    LfoScreen (const RandSynthProcessor& p, juce::RangedAudioParameter* onParam) : proc (p), on (onParam) {}
     void tick() override
     {
         proc.lfoScope().copyLatest (buf.data(), kMax);
@@ -117,6 +117,9 @@ public:
         g.setColour (col::text3);
         g.setFont (font (Face::barlow600, 11.0f, 0.18f));
         g.drawText (U ("3 S · MAINTENANT →"), b.reduced (10.0f, 6.0f), juce::Justification::topRight, false);
+        const bool off = on != nullptr && on->getValue() < 0.5f;
+        if (off)
+            g.drawText (U ("LFO COUPÉ · AUCUNE MODULATION"), b.reduced (10.0f, 6.0f), juce::Justification::topLeft, false);
 
         const double sr = proc.currentSampleRate() > 0 ? proc.currentSampleRate() : 48000.0;
         const int n = juce::jlimit (16, kMax, (int) (3.0 * sr / RandSynthProcessor::kLfoDecim));
@@ -129,15 +132,16 @@ public:
             i == 0 ? path.startNewSubPath (x, y) : path.lineTo (x, y);
         }
         // trait plein dans l'accent, léger halo
-        g.setColour (theme.accent.withAlpha (0.18f));
+        g.setColour (theme.accent.withAlpha (off ? 0.05f : 0.18f));
         g.strokePath (path, juce::PathStrokeType (5.0f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
-        g.setColour (theme.accent);
+        g.setColour (off ? theme.accent.withAlpha (0.3f) : theme.accent);
         g.strokePath (path, juce::PathStrokeType (1.6f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
     }
 
 private:
     static constexpr int kMax = 4096;
     const RandSynthProcessor& proc;
+    juce::RangedAudioParameter* on = nullptr;
     std::array<float, kMax> buf {};
 };
 
@@ -283,7 +287,12 @@ public:
             const char* lf[] = { "SINUS", "TRI", "RAMPE ↗", "RAMPE ↘", "CARRÉ", "SILENCE" };
             const char* pf[] = { id::wsin, id::wtri, id::wsaw, id::wramp, id::wsqr, id::wsil };
             for (int i = 0; i < 6; ++i)
-                add (0, std::make_unique<Fader> (U (lf[i]), kShapeIcons[i]), cell (row (L + 14, y2 + 18, 318, Fader::heightFor()), 6, i)).bind (P (pf[i]));
+            {
+                auto& f = add (0, std::make_unique<Fader> (U (lf[i]), kShapeIcons[i]), cell (row (L + 14, y2 + 18, 318, Fader::heightFor (true)), 6, i));
+                f.bind (P (pf[i]));
+                // LED : allumée quand une voix vient de tirer cette forme (s'éteint en ~0,2 s)
+                f.setLedSource ([this, i] { return shapeLed[(size_t) i]; });
+            }
             addVRule (0, { L + 14 + 324, y2 + 4, 1, 150 });
             const int gx = L + 14 + 334;
             knob (0, 40, false, P (id::smoo), "LISSAGE", { gx, y2, 76, K40 });
@@ -298,7 +307,9 @@ public:
         {
             // LFO INTERNE (le moteur a un LFO et trois slots de modulation)
             const int y = Y0 + 314 + kGutter, h = Yend - y;
-            addPanel (0, { L, y, LW, h }, U ("LFO INTERNE"));
+            addPanel (0, { L, y, LW, h }, U ("LFO INTERNE"), 74);
+            toggle (0, Toggle::Size::compact, "ON", "", Toggle::Layout::right, P (id::lfoOn), { L + LW - 14 - 60, y + 4, 60, 50 })
+                .setTooltip (U ("LFO : marche / arrêt. Coupé, les slots n'agissent plus (leurs réglages sont gardés)"));
             const auto r1 = row (L + 14, y + 38, 304, K40);
             knob (0, 40, false, P (id::lfoDurlo), U ("DURÉE MIN"), cell (r1, 4, 0));
             knob (0, 40, false, P (id::lfoDurhi), U ("DURÉE MAX"), cell (r1, 4, 1));
@@ -368,8 +379,10 @@ public:
         // ================= page 1 : LFO
         {
             const int y = Y0, h = 226;
-            addPanel (1, { L, y, LW, h }, "COURBE");
-            lfoScreen = &add (1, std::make_unique<LfoScreen> (proc), { L + 14, y + 38, LW - 28, 176 });
+            addPanel (1, { L, y, LW, h }, "COURBE", 74);
+            toggle (1, Toggle::Size::compact, "ON", "", Toggle::Layout::right, P (id::lfoOn), { L + LW - 14 - 60, y + 4, 60, 50 })
+                .setTooltip (U ("LFO : marche / arrêt. Coupé, les slots n'agissent plus (leurs réglages sont gardés)"));
+            lfoScreen = &add (1, std::make_unique<LfoScreen> (proc, P (id::lfoOn)), { L + 14, y + 38, LW - 28, 176 });
         }
         {
             const int y = Y0 + 226 + kGutter, h = Yend - y;
@@ -388,7 +401,12 @@ public:
             const char* lf[] = { "SINUS", "TRI", "RAMPE ↗", "RAMPE ↘", "CARRÉ", "SILENCE" };
             const char* pf[] = { id::lfoWsin, id::lfoWtri, id::lfoWsaw, id::lfoWramp, id::lfoWsqr, id::lfoWsil };
             for (int i = 0; i < 6; ++i)
-                add (1, std::make_unique<Fader> (U (lf[i]), kShapeIcons[i]), cell (row (L + 14, y2 + 18, 420, Fader::heightFor()), 6, i)).bind (P (pf[i]));
+            {
+                auto& f = add (1, std::make_unique<Fader> (U (lf[i]), kShapeIcons[i]), cell (row (L + 14, y2 + 18, 420, Fader::heightFor (true)), 6, i));
+                f.bind (P (pf[i]));
+                // LED : forme de l'événement en cours du LFO (éteinte si le LFO est coupé)
+                f.setLedSource ([this, i] { return lfoShapeLed[(size_t) i]; });
+            }
             addVRule (1, { L + 14 + 432, y2 + 4, 1, 150 });
             addSubTitle (1, { L + 14 + 446, y2, 122, 14 }, "GRAINE LFO");
             knob (1, 40, false, P (id::lfoSeed), "VALEUR", { L + 14 + 446, y2 + 18, 60, K40 });
@@ -488,6 +506,7 @@ public:
         // potards ciblés par le LFO : ils affichent la valeur modulée (repère : la valeur réglée)
         setupModulation (P);
 
+        P_lfoOn = P (id::lfoOn);
         P_frqmode = P (id::lfoFrqmode);
         P_frqlo = P (id::lfoFrqlo); P_frqhi = P (id::lfoFrqhi);
         P_cyclo = P (id::lfoCyclo); P_cychi = P (id::lfoCychi);
@@ -500,6 +519,7 @@ public:
     {
         header->tick();
         presets->tick();
+        updateShapeLeds();
         if (page == 0) { voices->tick(); readout->tick(); }
         if (page == 1) lfoScreen->tick();
         if (page == 2) vocScreen->tick();
@@ -520,6 +540,21 @@ public:
 
     ModeSwitch* look = nullptr;
 
+    // voyants des formes : allumés au tirage, puis extinction progressive (lisible même pour des événements de quelques ms)
+    void updateShapeLeds()
+    {
+        const uint32_t hits = proc.takeShapeHits();
+        const uint32_t lhits = proc.takeLfoShapeHits();
+        const bool lfoOn = P_lfoOn == nullptr || P_lfoOn->getValue() > 0.5f;
+        for (size_t i = 0; i < 6; ++i)
+        {
+            shapeLed[i] = (hits >> i) & 1u ? 1.0f : (shapeLed[i] < 0.05f ? 0.0f : shapeLed[i] * 0.6f);
+            lfoShapeLed[i] = lfoOn && ((lhits >> i) & 1u) ? 1.0f : (lfoShapeLed[i] < 0.05f ? 0.0f : lfoShapeLed[i] * 0.6f);
+        }
+    }
+    std::array<float, 6> shapeLed {}, lfoShapeLed {};
+    juce::RangedAudioParameter* P_lfoOn = nullptr;
+
     // cible du LFO -> paramètre affiché ; valeur modulée calculée comme dans RandSynth::applyMod (espace de la cible)
     void setupModulation (std::function<juce::RangedAudioParameter* (const juce::String&)> P)
     {
@@ -528,7 +563,8 @@ public:
             { rnd::ModAmpLo, id::amplo }, { rnd::ModAmpHi, id::amphi }, { rnd::ModWSin, id::wsin }, { rnd::ModWTri, id::wtri },
             { rnd::ModWSaw, id::wsaw }, { rnd::ModWRamp, id::wramp }, { rnd::ModWSqr, id::wsqr }, { rnd::ModWSil, id::wsil },
             { rnd::ModPull, id::pull }, { rnd::ModSmoo, id::smoo }, { rnd::ModVol, id::vol }, { rnd::ModWidth, id::width },
-            { rnd::ModClean, id::clean }, { rnd::ModDetune, id::detune }, { rnd::ModVocFormant, id::vocFormant } };
+            { rnd::ModClean, id::clean }, { rnd::ModDetune, id::detune }, { rnd::ModVocFormant, id::vocFormant },
+            { rnd::ModTrkOct, id::trkOct } };
         for (int i = 0; i < rnd::ModParams::kSlots; ++i)
         {
             slotTarget[i] = P (id::modTarget (i));
@@ -552,6 +588,7 @@ public:
     }
     float modulatedNorm (juce::RangedAudioParameter* prm, int tgt) const
     {
+        if (P_lfoOn != nullptr && P_lfoOn->getValue() < 0.5f) return -1.0f;   // LFO coupé
         double acc = 0.0;
         bool has = false;
         for (int i = 0; i < rnd::ModParams::kSlots; ++i)
@@ -569,7 +606,9 @@ public:
         const auto rg = rnd::modRange (tgt);
         const double base = prm->convertFrom0to1 (prm->getValue());
         const double n = juce::jlimit (0.0, 1.0, rnd::modToNorm (rg, base) + acc);
-        return prm->convertTo0to1 ((float) rnd::modFromNorm (rg, n));
+        double v = rnd::modFromNorm (rg, n);
+        if (tgt == rnd::ModTrkOct) v = std::round (v);   // l'octave du suivi est entière
+        return prm->convertTo0to1 ((float) v);
     }
     juce::RangedAudioParameter* slotTarget[rnd::ModParams::kSlots] {};
     juce::RangedAudioParameter* slotDepth[rnd::ModParams::kSlots] {};

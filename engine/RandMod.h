@@ -20,13 +20,15 @@ enum ModTarget : int
     ModPull, ModSmoo,
     ModVol, ModWidth, ModClean, ModDetune,
     ModVocFormant,  // formants du vocodeur (appliqués par le processeur ; LFO global même en mode par voix)
+    ModTrkOct,      // octave du suivi guitare (appliquée par le processeur, arrondie à l'octave ; LFO global)
     ModTargetCount
 };
 
 // Cibles appliquées en continu (lissées sur 2 ms) ; les autres ne comptent qu'à la création d'un événement.
 inline bool modIsContinuous (int t) noexcept
 {
-    return t == ModPitch || t == ModVol || t == ModWidth || t == ModClean || t == ModDetune || t == ModVocFormant;
+    return t == ModPitch || t == ModVol || t == ModWidth || t == ModClean || t == ModDetune || t == ModVocFormant
+        || t == ModTrkOct;
 }
 
 struct ModRange { double lo, hi, skew; };
@@ -42,6 +44,7 @@ inline ModRange modRange (int t) noexcept
         case ModDurHi:  return { 0.25, 256.0, 1.0 / 3.0 };
         case ModSmoo:   return { 0.0, 50.0, 1.0 };
         case ModVocFormant: return { -24.0, 24.0, 1.0 };   // demi-tons, comme le potard Formants
+        case ModTrkOct: return { -2.0, 2.0, 1.0 };         // octaves, comme le potard Octave du suivi
         default:        return { 0.0, 100.0, 1.0 };  // %, poids, rappel, volume, largeur, clean, désaccord
     }
 }

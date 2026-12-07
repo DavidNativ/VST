@@ -1,5 +1,7 @@
 // Tests du mode plugin (corrections propres au VST) : bornes, NaN, bascule de suréchantillonnage, anti-continu.
 #include "../engine/RandSynth.h"
+#include "../engine/RandTrackDriver.h"
+#include "guitar_synth.h"
 
 #include <cstdio>
 #include <vector>
@@ -244,6 +246,81 @@ int main()
             for (int i = 0; i < 12000; ++i) restart = restart && c[(size_t) (12000 + i)] == a[(size_t) i];
             check (same && restart, "Graine fixe : rendu identique ; Reset redonne la même courbe LFO", 0);
         }
+    }
+
+    // 7) Voyants des formes : seules les formes de poids non nul sont signalées, et toutes finissent par l'être.
+    {
+        rnd::RandSynth s;
+        auto& p = s.params();
+        p.drone = 1; p.dvoices = 2;
+        p.wsin = 0; p.wtri = 100; p.wsaw = 0; p.wramp = 100; p.wsqr = 0; p.wsil = 0;
+        s.prepare (sr);
+        uint32_t seen = 0;
+        for (int i = 0; i < (int) sr; ++i)
+        {
+            double l, r;
+            s.renderSample (l, r);
+            if (i % 512 == 0) seen |= s.takeShapeMask();
+        }
+        seen |= s.takeShapeMask();
+        const uint32_t want = (1u << rnd::Tri) | (1u << rnd::SawDown);
+        check (seen == want, "Voyants : formes tirees = formes de poids non nul", (double) seen);
+        check (s.takeShapeMask() == 0, "Voyants : masque remis a zero a la lecture", 0.0);
+    }
+
+    // 8) Cible Suivi Octave : sans slot, aucune modulation et son identique ; avec un slot, la valeur suit le LFO.
+    {
+        auto run = [&] (int target, double& minAcc, double& maxAcc, bool& active) -> std::vector<double>
+        {
+            rnd::RandSynth s;
+            s.params().drone = 1;
+            s.modParams().slots[0] = { target, 100.0, 50.0 };
+            s.lfoParams().frqlo = 2.0; s.lfoParams().frqhi = 4.0; s.lfoParams().durlo = 50; s.lfoParams().durhi = 200;
+            s.prepare (sr);
+            std::vector<double> out;
+            minAcc = 1e9; maxAcc = -1e9; active = false;
+            for (int i = 0; i < (int) sr * 2; ++i)
+            {
+                double l, r;
+                s.renderSample (l, r);
+                out.push_back (l);
+                minAcc = std::min (minAcc, s.trkOctMod());
+                maxAcc = std::max (maxAcc, s.trkOctMod());
+                active = active || s.trkOctModActive();
+            }
+            return out;
+        };
+        double a0, b0, a1, b1, a2, b2; bool on0, on1, on2;
+        const auto none = run (rnd::ModNone, a0, b0, on0);
+        const auto oct = run (rnd::ModTrkOct, a1, b1, on1);
+        run (rnd::ModVocFormant, a2, b2, on2);
+        check (! on0 && a0 == 0.0 && b0 == 0.0, "Suivi Octave : rien sans slot", b0);
+        check (! on2 && a2 == 0.0 && b2 == 0.0, "Suivi Octave : rien quand un slot vise une autre cible", b2);
+        check (on1 && a1 < -0.1 && b1 > 0.1 && a1 >= -0.5 && b1 <= 0.5, "Suivi Octave : modulation dans [-0,5 ; 0,5] (norm.)", b1 - a1);
+        check (none == oct, "Suivi Octave : le son du synthe n'est pas touche", 0.0);
+    }
+
+    // 9) TrackDriver::setOctave (cible Suivi Octave) : la hauteur envoyée au synthé monte d'une octave en cours de note
+    {
+        std::mt19937 rng (7);
+        gtr::String g (sr);
+        g.pluck (52.0, 0.5, rng);   // mi grave + 1 octave (E3)
+        rnd::TrackDriver d;
+        d.prepare (sr);
+        rnd::TrackDriverParams tp; tp.enabled = true; tp.quantize = true;
+        d.setParams (tp);
+        rnd::RandSynth s; s.prepare (sr);
+        double before = 0.0, after = 0.0;
+        for (int i = 0; i < (int) (0.6 * sr); ++i)
+        {
+            if (i == (int) (0.3 * sr)) d.setOctave (1);
+            d.process (g.tick(), s);
+            double l, r; s.renderSample (l, r);
+            if (i == (int) (0.29 * sr)) before = d.outputPitch();
+        }
+        after = d.outputPitch();
+        check (d.playing() && std::fabs (before - 52.0) < 0.01 && std::fabs (after - 64.0) < 0.01,
+               "Suivi Octave : +1 octave en cours de note (52 -> 64)", after);
     }
 
     return failures == 0 ? 0 : 1;

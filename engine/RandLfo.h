@@ -36,6 +36,7 @@ public:
     }
 
     double value() const noexcept { return st.last; }
+    int shape() const noexcept { return st.cur.sh; }   // forme de l'événement en cours (affichage)
     int64_t seedState() const noexcept { return r; }
 
     // Un échantillon de la courbe brute, dans [-1, 1].

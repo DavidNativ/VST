@@ -65,6 +65,13 @@ public:
     // Valeur du LFO pour l'affichage : global, ou voix 1 en mode par voix.
     // décalage des formants du vocodeur demandé par le LFO (demi-tons, à ajouter au potard)
     double vocFormantMod() const noexcept { return vocFormantSt; }
+    // modulation de l'octave du suivi guitare demandée par le LFO, dans l'espace normalisé de la cible
+    // (à ajouter à la position normalisée du potard Octave) ; trkOctModActive() : un slot vise cette cible
+    double trkOctMod() const noexcept { return trkOctAcc; }
+    bool trkOctModActive() const noexcept { return trkOctOn; }
+    // formes tirées par les voix actives depuis le dernier appel (bit i = Shape i), pour les voyants de l'interface
+    uint32_t takeShapeMask() noexcept { const uint32_t m = shapeSeen; shapeSeen = 0; return m; }
+    int lfoDisplayShape() const noexcept { return M.perVoice ? lfoV[0].shape() : lfoG.shape(); }
     double lfoDisplayValue() const noexcept { return M.perVoice ? lfoV[0].value() : lfoG.value(); }
     double lfoVoiceValue (int v) const noexcept { return M.perVoice ? lfoV[v].value() : lfoG.value(); }
 
@@ -164,20 +171,25 @@ public:
         const bool volPerVoice = mod && M.targets (ModVol);
         double yG = 0.0;
         const bool vocF = M.targets (ModVocFormant);
-        if (! M.perVoice || vocF)
+        trkOctOn = M.targets (ModTrkOct);
+        if (! M.perVoice || vocF || trkOctOn)
             yG = lfoG.step (L);  // le LFO global tourne en permanence (affichage, phase reproductible)
-        if (vocF)
+        if (vocF || trkOctOn)
         {
-            // formants du vocodeur : cible globale, toujours suivie par le LFO global (lissé 2 ms)
+            // cibles hors synthé (formants du vocodeur, octave du suivi) : toujours suivies par le LFO global (lissé 2 ms)
             ysG += modSmoothA * (yG - ysG);
-            double acc = 0.0;
+            double accF = 0.0, accO = 0.0;
             for (const auto& sl : M.slots)
-                if (sl.target == ModVocFormant && sl.depth != 0.0)
-                    acc += sl.offset * 0.01 + sl.depth * 0.01 * 0.5 * ysG - 0.5;
-            vocFormantSt = 48.0 * acc;   // plage −24..24 demi-tons, linéaire
+                if (sl.depth != 0.0 && (sl.target == ModVocFormant || sl.target == ModTrkOct))
+                    (sl.target == ModVocFormant ? accF : accO) += sl.offset * 0.01 + sl.depth * 0.01 * 0.5 * ysG - 0.5;
+            vocFormantSt = 48.0 * accF;   // plage −24..24 demi-tons, linéaire
+            trkOctAcc = accO;
         }
         else
+        {
             vocFormantSt = 0.0;
+            trkOctAcc = 0.0;
+        }
         int OS = los;
         if (opt.compatM4L)
             OS = desiredOS();
@@ -319,6 +331,7 @@ public:
                 };
 
                 const double y = engineStep (st[vi], c.r, Q, timing, kb, ka, SRX);
+                shapeSeen |= 1u << (unsigned) st[vi].cur.sh;
                 double vsig = y * c.env * c.vel;
                 if (volPerVoice)
                     vsig *= Q.vol * 0.02;  // Volume modulé : gain par voix avant la saturation
@@ -488,7 +501,9 @@ private:
     int64_t lfoRng = 1;
     double ys[kVoices] {};
     SynthParams Pv[kVoices];
-    double modSmoothA = 0.0, ysG = 0.0, vocFormantSt = 0.0;
+    double modSmoothA = 0.0, ysG = 0.0, vocFormantSt = 0.0, trkOctAcc = 0.0;
+    bool trkOctOn = false;
+    uint32_t shapeSeen = 0;
     double sr = 48000.0;
     double dcR = 0.995;
     double switchGain = 1.0;

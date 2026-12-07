@@ -52,7 +52,7 @@ RandSynthProcessor::RandSynthProcessor()
     bind (lStartmode, id::lfoStartmode); bind (lPull, id::lfoPull); bind (lSmoo, id::lfoSmoo);
     bind (lWsin, id::lfoWsin);     bind (lWtri, id::lfoWtri);     bind (lWsaw, id::lfoWsaw);       bind (lWramp, id::lfoWramp);
     bind (lWsqr, id::lfoWsqr);     bind (lWsil, id::lfoWsil);     bind (lSeed, id::lfoSeed);       bind (lSeedlock, id::lfoSeedlock);
-    bind (lReset, id::lfoReset);   bind (lMode, id::lfoMode);
+    bind (lReset, id::lfoReset);   bind (lMode, id::lfoMode);     bind (lOn, id::lfoOn);
     bind (vOn, id::vocOn);         bind (vBands, id::vocBands);   bind (vFmin, id::vocFmin);       bind (vFmax, id::vocFmax);
     bind (vWidth, id::vocWidth);   bind (vAttack, id::vocAttack); bind (vRelease, id::vocRelease); bind (vFormant, id::vocFormant);
     bind (vFlatten, id::vocFlatten); bind (vSib, id::vocSib);     bind (vMix, id::vocMix);         bind (vGain, id::vocGain);
@@ -163,8 +163,9 @@ void RandSynthProcessor::updateEngineParams()
 
     auto& M = synth.modParams();
     M.perVoice = lMode.get() > 0.5;
+    const bool lfoOn = lOn.get() > 0.5;   // LFO coupé : aucun slot n'agit (les réglages restent en place)
     for (int i = 0; i < 3; ++i)
-        M.slots[i] = { (int) std::lround (mTarget[i].get()), mDepth[i].get(), mOffset[i].get() };
+        M.slots[i] = { lfoOn ? (int) std::lround (mTarget[i].get()) : (int) rnd::ModNone, mDepth[i].get(), mOffset[i].get() };
 }
 
 void RandSynthProcessor::updateVocoderParams()
@@ -198,6 +199,7 @@ void RandSynthProcessor::updateTrackerParams()
     t.glideMs = tGlide.get();
     t.quantize = tQuant.get() > 0.5;
     t.octave = (int) std::lround (tOct.get());
+    trkOctBase = t.octave;
     t.transpose = (int) std::lround (tTransp.get());
     if (t.enabled && ! trkWasOn)
         tracker.reset();
@@ -262,7 +264,17 @@ void RandSynthProcessor::renderRange (juce::AudioBuffer<float>& buffer, int star
         P.detune = sDetune.getNextValue();
         P.clean = sClean.getNextValue();
         if (trkWasOn)
+        {
+            if (synth.trkOctModActive())
+            {
+                // octave modulée par le LFO (valeur de l'échantillon précédent), arrondie à l'octave entière
+                const double n = juce::jlimit (0.0, 1.0, (trkOctBase + 2) / 4.0 + synth.trkOctMod());
+                tracker.setOctave ((int) std::lround (n * 4.0 - 2.0));
+            }
+            else
+                tracker.setOctave (trkOctBase);
             tracker.process (modBuf.getSample (0, i), synth);  // la guitare joue le synthé
+        }
         double l, r;
         synth.renderSample (l, r);
         const double dry = sDry.getNextValue();
@@ -285,6 +297,7 @@ void RandSynthProcessor::renderRange (juce::AudioBuffer<float>& buffer, int star
         else
             L[i] = (float) (0.5 * (l + r));
         scopeBuffer.push ((float) (0.5 * (l + r)));
+        lfoShapeAcc |= 1u << (unsigned) synth.lfoDisplayShape();
         if (++lfoDecimCount >= kLfoDecim)
         {
             lfoDecimCount = 0;
@@ -380,6 +393,9 @@ void RandSynthProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
     if (pos < n)
         renderRange (buffer, pos, n);
 
+    shapeHits.fetch_or (synth.takeShapeMask(), std::memory_order_relaxed);
+    lfoShapeHits.fetch_or (lfoShapeAcc, std::memory_order_relaxed);
+    lfoShapeAcc = 0;
     for (int v = 0; v < rnd::RandSynth::kVoices; ++v)
         voiceEnv[(size_t) v].store ((float) synth.voiceEnvelope (v), std::memory_order_relaxed);
     vocBandsShown.store (vocoder.numBands(), std::memory_order_relaxed);
