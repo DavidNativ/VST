@@ -1,0 +1,26 @@
+name: VST3 RandSynth FX + RandGuitar (Windows)
+
+# Compilation à la demande des seuls VST3 de RandSynth FX et RandGuitar (Release, x64, MSVC).
+on:
+  workflow_dispatch:
+
+jobs:
+  windows-vst3:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configurer (Visual Studio, x64, sans tests)
+        run: cmake -S . -B build -A x64 -DRANDSYNTH_BUILD_TESTS=OFF
+
+      - name: Compiler les cibles VST3
+        run: cmake --build build --config Release --parallel --target RandSynthFX_VST3 RandGuitar_VST3
+
+      - name: Publier les .vst3
+        uses: actions/upload-artifact@v4
+        with:
+          name: RandSynthFX-RandGuitar-VST3-windows-x64
+          if-no-files-found: error
+          path: |
+            build/RandSynthFX_artefacts/Release/VST3/RandSynth FX.vst3
+            build/RandGuitar_artefacts/Release/VST3/RandGuitar.vst3
