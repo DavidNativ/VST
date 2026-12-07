@@ -263,7 +263,7 @@ int main (int argc, char** argv)
         Extra e;
         e.vocoder = true;
         e.hosted = { { "Vocodeur", 1.0f }, { "Voc. Source", 0.5f }, { "LFO Mode", 1.0f },
-                     { "Mod 1 Cible", 1.0f }, { "Mod 1 Prof.", 0.6f } };
+                     { "Mod 1 Cible", (float) rnd::ModVocFormant / (rnd::ModTargetCount - 1) }, { "Mod 1 Prof.", 0.6f } };
         e.engine = [] (rnd::RandSynth& s)
         {
             s.modParams().perVoice = true;
