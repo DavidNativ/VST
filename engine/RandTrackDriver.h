@@ -44,6 +44,9 @@ public:
     }
 
     // Suivi désactivé en cours de note : on relâche la note jouée.
+    // Octave modulée (LFO), appliquée à l'échantillon suivant sans recalculer le reste des réglages.
+    void setOctave (int o) noexcept { P.octave = o; }
+
     void release (RandSynth& s) noexcept
     {
         s.releaseVoice (voice);

@@ -66,6 +66,7 @@ namespace id
     inline constexpr const char* lfoSeedlock = "lfo_seedlock";
     inline constexpr const char* lfoReset = "lfo_reset";
     inline constexpr const char* lfoMode = "lfo_mode";
+    inline constexpr const char* lfoOn = "lfo_on";   // ajouté en v0.12 (fin de liste ; absent = ON)
     // vocodeur
     inline constexpr const char* vocOn = "voc_on";
     inline constexpr const char* vocBands = "voc_bands";

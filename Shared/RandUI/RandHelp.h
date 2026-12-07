@@ -70,6 +70,7 @@ inline Map synth()
         { "LFO Cycles max", "Nombre maximal de cycles par événement (mode Cycles)" },
         { "LFO Reset", "Relance le LFO depuis sa graine" },
         { "LFO Mode", "Un LFO commun, ou un LFO par voix (chaque voix dérive à sa façon)" },
+        { "LFO On", "Marche / arrêt du LFO : coupé, les 3 slots n'agissent plus, leurs réglages sont gardés" },
         { "Vocodeur", "Active le vocodeur : le synthé est la porteuse, la source choisie la parole" },
         { "Voc. Bandes", "Nombre de bandes : plus il y en a, plus la parole est intelligible" },
         { "Voc. Fréq min", "Fréquence de la bande la plus grave" },
@@ -98,7 +99,7 @@ inline Map synth()
         { "Suivi Legato", "Change de hauteur sans relancer l'enveloppe" },
         { "Suivi Glisse", "Lissage de la hauteur suivie (portamento)" },
         { "Suivi Quantif.", "Arrondit la hauteur au demi-ton, ou la laisse libre (bends, vibrato)" },
-        { "Suivi Octave", "Décalage d'octave de la hauteur envoyée au synthé" },
+        { "Suivi Octave", "Décalage d'octave de la hauteur envoyée au synthé (modulable par le LFO : cible « Suivi Octave »)" },
         { "Suivi Transpo", "Transposition en demi-tons" },
     });
     addEngine (m, "");
@@ -119,7 +120,7 @@ inline juce::String synthGeneral (bool fx)
                                                  : "# RANDSYNTH\nSynthé stochastique à 4 voix, joué au MIDI, en drone ou par la guitare (suivi).\n");
     t << juce::String::fromUTF8 (
         "Le son est une suite d'événements : à chaque fin d'événement, le moteur tire une durée, une hauteur, une forme et une amplitude. Les poids des formes règlent le caractère, Lissage adoucit les jonctions.\n"
-        "# PAGES\nSYNTHÉ : le moteur, les voix et le drone. LFO : le LFO aléatoire et ses 3 slots ; un potard ciblé bouge avec le LFO, le petit triangle montre sa valeur réglée. VOCODEUR : la parole sur le synthé.\n"
+        "# PAGES\nSYNTHÉ : le moteur, les voix et le drone. LFO : le LFO aléatoire et ses 3 slots ; un potard ciblé bouge avec le LFO, le petit triangle montre sa valeur réglée ; ON coupe le LFO. Sous les poids des formes, une LED s'allume quand le hasard tire cette forme. VOCODEUR : la parole sur le synthé.\n"
         "# GRAINE\nMême graine, même suite d'événements. FIXE rejoue la même suite à chaque note ; RESET tire une nouvelle graine et redessine le fond.\n"
         "# ASTUCES\nDouble-clic : valeur par défaut. Maj + glisser : réglage fin. Molette : pas à pas.");
     return t;

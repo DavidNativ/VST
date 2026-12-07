@@ -159,6 +159,9 @@ juce::AudioProcessorValueTreeState::ParameterLayout createLayout()
                                       juce::AudioParameterFloatAttributes().withStringFromValueFunction ([] (float v, int) { return fmt (v, 0, " %"); })));
     }
 
+    // ---- ajoutés après la v0.11 : toujours en fin de liste (sessions et automations existantes)
+    l.add (toggle (id::lfoOn, "LFO On", true));
+
     return l;
 }
 
@@ -167,7 +170,7 @@ juce::StringArray modTargetNames()
     // ordre de rnd::ModTarget
     return { utf8 ("Aucune"), "Hauteur", "Dispersion", utf8 ("Pér. min"), utf8 ("Pér. max"), "Amp min", "Amp max",
              "Sinus", "Triangle", utf8 ("Rampe \xe2\x86\x97"), utf8 ("Rampe \xe2\x86\x98"), utf8 ("Carré"), "Silence",
-             "Rappel", "Lissage", "Volume", "Largeur", "Dirty/Clean", utf8 ("Désaccord"), "Voc. Formants" };
+             "Rappel", "Lissage", "Volume", "Largeur", "Dirty/Clean", utf8 ("Désaccord"), "Voc. Formants", "Suivi Octave" };
 }
 
 } // namespace rsparams
